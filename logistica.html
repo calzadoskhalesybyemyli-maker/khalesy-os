@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KhalesyOS — Logística</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1f2d3d;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --ok: #15803d;
+      --danger: #b91c1c;
+      --warn: #b45309;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--primary); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* Login */
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-card {
+      width: 100%; max-width: 390px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 32px 26px; box-shadow: 0 8px 28px rgba(15,23,42,0.06);
+    }
+    .login-card h1 { font-size: 1.5rem; margin-bottom: 4px; }
+    .login-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 22px; }
+
+    /* Layout */
+    header {
+      background: var(--primary); color: #fff; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    header .brand { font-weight: 800; font-size: 1.15rem; }
+    header .user-info { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; }
+    nav {
+      background: #fff; border-bottom: 1px solid var(--border);
+      display: flex; overflow-x: auto; gap: 4px; padding: 8px 16px;
+    }
+    nav button {
+      border: none; background: transparent; padding: 10px 16px; border-radius: 10px;
+      font-weight: 600; font-size: 0.9rem; color: var(--muted); cursor: pointer; white-space: nowrap;
+    }
+    nav button.active { background: #eff6ff; color: var(--accent); }
+    main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(15,23,42,0.03);
+    }
+    .card h2 { font-size: 1.1rem; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.94rem; background: #fff; color: var(--primary);
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .btn {
+      border: none; border-radius: 10px; padding: 11px 18px; font-weight: 700; font-size: 0.92rem;
+      cursor: pointer; transition: opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; position: sticky; top: 0; }
+    .table-wrap { overflow-x: auto; max-height: 440px; }
+    .tag {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+    }
+    .tag-ok { background: #dcfce7; color: #166534; }
+    .tag-warn { background: #fef3c7; color: #92400e; }
+    .tag-err { background: #fee2e2; color: #991b1b; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--primary); color: #fff;
+      padding: 12px 18px; border-radius: 10px; font-size: 0.9rem; z-index: 999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .toast.ok { background: var(--ok); }
+    .toast.err { background: var(--danger); }
+
+    .qr-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px;
+    }
+    .qr-item {
+      border: 1px dashed #94a3b8; border-radius: 10px; padding: 12px; text-align: center; background: #fff;
+      page-break-inside: avoid;
+    }
+    .qr-item .qr-box { display: flex; justify-content: center; margin: 6px 0; }
+    .qr-item .qr-title { font-size: 0.75rem; font-weight: 700; }
+    .qr-item .qr-code { font-size: 0.72rem; color: #475569; word-break: break-all; }
+
+    @media print {
+      header, nav, .no-print, .toast { display: none !important; }
+      body { background: #fff; }
+      main { padding: 0; max-width: 100%; }
+      .card { border: none; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <h1>📦 KhalesyOS Logística</h1>
+      <p>Ingresa con tu cuenta de logística para continuar</p>
+      <form id="loginForm">
+        <div style="margin-bottom:14px;">
+          <label for="loginEmail">Usuario (correo)</label>
+          <input id="loginEmail" type="email" required placeholder="Adminlog@kye.com" autocomplete="username" />
+        </div>
+        <div style="margin-bottom:18px;">
+          <label for="loginPass">Contraseña</label>
+          <input id="loginPass" type="password" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button id="loginBtn" type="submit" class="btn btn-primary" style="width:100%;">Ingresar a Logística</button>
+        <p id="loginErr" style="color:var(--danger);font-size:0.85rem;margin-top:12px;"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="appView" class="hidden">
+    <header>
+      <div class="brand">📦 KhalesyOS — Logística</div>
+      <div class="user-info">
+        <span id="userLabel"></span>
+        <button class="btn btn-outline btn-sm" onclick="refreshAll()">↻ Actualizar</button>
+        <button class="btn btn-danger btn-sm" onclick="logout()">Salir</button>
+      </div>
+    </header>
+
+    <nav>
+      <button class="active" data-tab="ingresos" onclick="switchTab('ingresos')">➕ Ingresar Mercadería</button>
+      <button data-tab="movimientos" onclick="switchTab('movimientos')">🔄 Traslados / Merma / Demo</button>
+      <button data-tab="stock" onclick="switchTab('stock')">📊 Stock y QR</button>
+      <button data-tab="catalogo" onclick="switchTab('catalogo')">👟 Catálogo y Modelos</button>
+      <button data-tab="proveedores" onclick="switchTab('proveedores')">🏭 Proveedores y Seriados</button>
+    </nav>
+
+    <main>
+      <!-- TAB: INGRESOS -->
+      <section id="tab-ingresos" class="tab-sec">
+        <div class="card">
+          <h2>Registrar Ingreso de Mercadería</h2>
+          <form id="ingresoForm">
+            <div class="grid-3">
+              <div>
+                <label>Modelo (SKU / Nombre)</label>
+                <select id="ingSku" required></select>
+              </div>
+              <div>
+                <label>Color</label>
+                <input id="ingColor" type="text" placeholder="Se completa del modelo" />
+              </div>
+              <div>
+                <label>Proveedor</label>
+                <select id="ingProv"></select>
+              </div>
+            </div>
+
+            <div class="grid-3" style="margin-top:14px;">
+              <div>
+                <label>Tipo de ingreso</label>
+                <select id="ingTipo" onchange="toggleIngresoTipo()">
+                  <option value="SERIADO">Seriado (configurado)</option>
+                  <option value="INDIVIDUAL">Par individual</option>
+                  <option value="PERSONALIZADO">Rango personalizado</option>
+                </select>
+              </div>
+
+              <div id="wrapSeriado">
+                <label>Seleccionar seriado</label>
+                <select id="ingSeriado"></select>
+              </div>
+
+              <div id="wrapIndividual" class="hidden">
+                <label>Talla</label>
+                <input id="ingTalla" type="number" min="15" max="50" value="35" />
+              </div>
+
+              <div id="wrapPersonalizado" class="hidden">
+                <label>Talla desde / hasta</label>
+                <div style="display:flex;gap:8px;">
+                  <input id="ingDesde" type="number" min="15" max="50" placeholder="Desde" />
+                  <input id="ingHasta" type="number" min="15" max="50" placeholder="Hasta" />
+                </div>
+              </div>
+
+              <div>
+                <label id="lblCantidad">Cantidad de series</label>
+                <input id="ingCant" type="number" min="1" value="1" required />
+              </div>
+            </div>
+
+            <div class="grid-3" style="margin-top:14px;">
+              <div>
+                <label>Ubicación destino</label>
+                <select id="ingDestino">
+                  <option value="ALMACEN">Almacén</option>
+                  <option value="TIENDA 1">Tienda 1</option>
+                  <option value="TIENDA 2">Tienda 2</option>
+                </select>
+              </div>
+              <div>
+                <label>Costo total referencial (S/)</label>
+                <input id="ingCosto" type="number" step="0.01" min="0" value="0" />
+              </div>
+              <div>
+                <label>Observaciones</label>
+                <input id="ingObs" type="text" placeholder="Opcional (ej. guía #123)" />
+              </div>
+            </div>
+
+            <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+              <button id="btnIngreso" type="submit" class="btn btn-primary">Guardar Ingreso</button>
+              <button type="button" class="btn btn-outline" onclick="switchTab('catalogo')">+ Crear nuevo modelo primero</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB: MOVIMIENTOS -->
+      <section id="tab-movimientos" class="tab-sec hidden">
+        <div class="card">
+          <h2>Registrar Traslado, Merma, Demostración o Ajuste</h2>
+          <form id="movForm">
+            <div class="grid-3">
+              <div>
+                <label>Tipo de movimiento</label>
+                <select id="movTipo" onchange="toggleMovTipo()">
+                  <option value="TRASLADO">Traslado entre ubicaciones</option>
+                  <option value="MERMA">Merma / Dañado (Baja)</option>
+                  <option value="DEMOSTRACION">Salida a Demostración / Exhibición</option>
+                  <option value="RETORNO_DEMO">Retorno de Demostración</option>
+                  <option value="AJUSTE">Ajuste manual (+/-)</option>
+                </select>
+              </div>
+              <div>
+                <label>Código QR del par</label>
+                <input id="movQr" list="qrList" required placeholder="Escanea o busca el QR" />
+                <datalist id="qrList"></datalist>
+              </div>
+              <div>
+                <label>Cantidad</label>
+                <input id="movCant" type="number" value="1" required />
+              </div>
+            </div>
+
+            <div class="grid-3" style="margin-top:14px;">
+              <div id="wrapMovOrigen">
+                <label>Ubicación origen</label>
+                <select id="movOrigen">
+                  <option value="ALMACEN">Almacén</option>
+                  <option value="TIENDA 1">Tienda 1</option>
+                  <option value="TIENDA 2">Tienda 2</option>
+                </select>
+              </div>
+              <div id="wrapMovDestino">
+                <label>Ubicación destino</label>
+                <select id="movDestino">
+                  <option value="TIENDA 1">Tienda 1</option>
+                  <option value="TIENDA 2">Tienda 2</option>
+                  <option value="ALMACEN">Almacén</option>
+                </select>
+              </div>
+              <div>
+                <label>Motivo / Observación</label>
+                <input id="movMotivo" type="text" placeholder="Ej. par con falla en planta" />
+              </div>
+            </div>
+
+            <div style="margin-top:18px;">
+              <button id="btnMov" type="submit" class="btn btn-primary">Registrar Movimiento</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB: STOCK Y QR -->
+      <section id="tab-stock" class="tab-sec hidden">
+        <div class="card no-print">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <h2 style="margin:0;">Stock por Variante (QR)</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="stockFilter" type="text" placeholder="Buscar modelo, color, talla o QR..." style="width:240px;" oninput="renderStock()" />
+              <button class="btn btn-outline btn-sm" onclick="generarEtiquetas()">🖨️ Vista previa QR</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código QR</th>
+                  <th>Modelo</th>
+                  <th>Color</th>
+                  <th>Talla</th>
+                  <th>Tienda 1</th>
+                  <th>Tienda 2</th>
+                  <th>Almacén</th>
+                  <th>Total</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="stockBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="qrPrintCard" class="card hidden">
+          <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h2 style="margin:0;">Etiquetas QR para imprimir</h2>
+            <button class="btn btn-primary btn-sm" onclick="window.print()">Imprimir etiquetas</button>
+          </div>
+          <div id="qrGrid" class="qr-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB: CATÁLOGO -->
+      <section id="tab-catalogo" class="tab-sec hidden">
+        <div class="card">
+          <h2>+ Agregar Nuevo Modelo</h2>
+          <form id="prodForm">
+            <div class="grid-3">
+              <div>
+                <label>Código original (SKU base)</label>
+                <input id="prodSku" type="text" required placeholder="Ej. S-105 o KHL-002" />
+              </div>
+              <div>
+                <label>Nombre del modelo</label>
+                <input id="prodModelo" type="text" required placeholder="Ej. Balerina Clásica" />
+              </div>
+              <div>
+                <label>Categoría (existente o nueva)</label>
+                <input id="prodCat" list="catList" required placeholder="Sandalia, Balerina, etc." />
+                <datalist id="catList"></datalist>
+              </div>
+            </div>
+            <div class="grid-3" style="margin-top:14px;">
+              <div>
+                <label>Color</label>
+                <input id="prodColor" type="text" required placeholder="Ej. Negro" />
+              </div>
+              <div>
+                <label>Precio de venta (S/)</label>
+                <input id="prodPrecio" type="number" step="0.01" min="0" required />
+              </div>
+              <div>
+                <label>Costo referencial (S/)</label>
+                <input id="prodCosto" type="number" step="0.01" min="0" value="0" />
+              </div>
+            </div>
+            <div style="margin-top:16px;">
+              <button id="btnProd" type="submit" class="btn btn-ok">Guardar Modelo</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Catálogo Actual</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU Base</th><th>Modelo</th><th>Categoría</th><th>Color</th><th>Precio</th><th>Costo Ref.</th>
+                </tr>
+              </thead>
+              <tbody id="prodBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: PROVEEDORES Y SERIADOS -->
+      <section id="tab-proveedores" class="tab-sec hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h2>+ Nuevo Proveedor</h2>
+            <form id="provForm">
+              <div style="margin-bottom:10px;">
+                <label>Nombre del proveedor</label>
+                <input id="provNombre" type="text" required />
+              </div>
+              <div class="grid-2" style="margin-bottom:10px;">
+                <div><label>Contacto</label><input id="provContacto" type="text" /></div>
+                <div><label>Teléfono</label><input id="provTel" type="text" /></div>
+              </div>
+              <div style="margin-bottom:10px;">
+                <label>Ciudad / Dirección</label>
+                <input id="provCiudad" type="text" />
+              </div>
+              <button type="submit" class="btn btn-primary">Guardar Proveedor</button>
+            </form>
+            <div class="table-wrap" style="margin-top:14px;">
+              <table>
+                <thead><tr><th>ID</th><th>Proveedor</th><th>Teléfono</th></tr></thead>
+                <tbody id="provBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>+ Nuevo Seriado de Tallas</h2>
+            <form id="serForm">
+              <div style="margin-bottom:10px;">
+                <label>Nombre (opcional)</label>
+                <input id="serNombre" type="text" placeholder="Ej. Seriado 37 - 40" />
+              </div>
+              <div class="grid-2" style="margin-bottom:10px;">
+                <div><label>Talla desde</label><input id="serDesde" type="number" min="15" max="50" required /></div>
+                <div><label>Talla hasta</label><input id="serHasta" type="number" min="15" max="50" required /></div>
+              </div>
+              <div style="margin-bottom:10px;">
+                <label>Notas</label>
+                <input id="serNotas" type="text" placeholder="Ej. Dama / Caballero" />
+              </div>
+              <button type="submit" class="btn btn-primary">Guardar Seriado</button>
+            </form>
+            <div class="table-wrap" style="margin-top:14px;">
+              <table>
+                <thead><tr><th>ID</th><th>Nombre</th><th>Rango</th><th>Pares</th></tr></thead>
+                <tbody id="serBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzg-ZhTTMlYn0JkWJu0Ay_G6qWD9A2kBP28qUQ_VjDa2nSZFnKUn97YIE7vquhVUhEZ/exec";
+    let currentUser = null;
+    let state = { productos: [], variantes: [], proveedores: [], seriados: [], categorias: [] };
+
+    async function api(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "Error en servidor");
+      return data;
+    }
+
+    function showToast(msg, type = "ok") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast " + type;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    // LOGIN
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("loginBtn");
+      const err = document.getElementById("loginErr");
+      err.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+      try {
+        const data = await api({
+          action: "login",
+          plataforma: "LOGISTICA",
+          email: document.getElementById("loginEmail").value.trim(),
+          password: document.getElementById("loginPass").value
+        });
+        currentUser = data.user;
+        sessionStorage.setItem("khl_log_user", JSON.stringify(currentUser));
+        enterApp();
+      } catch (ex) {
+        err.textContent = ex.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Ingresar a Logística";
+      }
+    });
+
+    function logout() {
+      sessionStorage.removeItem("khl_log_user");
+      currentUser = null;
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    async function enterApp() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("userLabel").textContent = currentUser.email;
+      await refreshAll();
+    }
+
+    async function refreshAll() {
+      try {
+        const data = await api({ action: "getCatalogo" });
+        state = data;
+        populateSelects();
+        renderStock();
+        renderCatalogo();
+        renderProveedores();
+        renderSeriados();
+      } catch (ex) {
+        showToast(ex.message, "err");
+      }
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".tab-sec").forEach(s => s.classList.add("hidden"));
+      document.getElementById("tab-" + name).classList.remove("hidden");
+    }
+
+    function populateSelects() {
+      const ingSku = document.getElementById("ingSku");
+      ingSku.innerHTML = state.productos.map(p =>
+        `<option value="${p.sku_base}" data-color="${p.color || ''}">${p.sku_base} — ${p.modelo} (${p.color})</option>`
+      ).join("") || `<option value="">Sin modelos aún</option>`;
+      ingSku.onchange = () => {
+        const opt = ingSku.selectedOptions[0];
+        if (opt) document.getElementById("ingColor").value = opt.dataset.color || "";
+      };
+      if (ingSku.selectedOptions[0]) {
+        document.getElementById("ingColor").value = ingSku.selectedOptions[0].dataset.color || "";
+      }
+
+      document.getElementById("ingProv").innerHTML = `<option value="">(Opcional)</option>` +
+        state.proveedores.map(p => `<option value="${p.id_proveedor}">${p.nombre_proveedor}</option>`).join("");
+
+      document.getElementById("ingSeriado").innerHTML = state.seriados
+        .filter(s => String(s.activo).toUpperCase() === "SI")
+        .map(s => `<option value="${s.id_seriado}" data-desde="${s.talla_desde}" data-hasta="${s.talla_hasta}">${s.nombre} (${s.talla_desde}–${s.talla_hasta})</option>`)
+        .join("");
+
+      document.getElementById("catList").innerHTML = state.categorias.map(c => `<option value="${c}"></option>`).join("");
+      document.getElementById("qrList").innerHTML = state.variantes.map(v => `<option value="${v.codigo_qr}">${v.modelo} • ${v.color} • T${v.talla}</option>`).join("");
+    }
+
+    function toggleIngresoTipo() {
+      const t = document.getElementById("ingTipo").value;
+      document.getElementById("wrapSeriado").classList.toggle("hidden", t !== "SERIADO");
+      document.getElementById("wrapIndividual").classList.toggle("hidden", t !== "INDIVIDUAL");
+      document.getElementById("wrapPersonalizado").classList.toggle("hidden", t !== "PERSONALIZADO");
+      document.getElementById("lblCantidad").textContent = t === "INDIVIDUAL" ? "Cantidad de pares" : "Cantidad de series";
+    }
+
+    function toggleMovTipo() {
+      const t = document.getElementById("movTipo").value;
+      document.getElementById("wrapMovOrigen").classList.toggle("hidden", t === "RETORNO_DEMO");
+      document.getElementById("wrapMovDestino").classList.toggle("hidden", t === "MERMA" || t === "DEMOSTRACION");
+    }
+
+    // SUBMIT INGRESO
+    document.getElementById("ingresoForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnIngreso");
+      btn.disabled = true;
+      try {
+        const tipo = document.getElementById("ingTipo").value;
+        const payload = {
+          action: "registrarIngreso",
+          tipo_ingreso: tipo,
+          sku_base: document.getElementById("ingSku").value,
+          color: document.getElementById("ingColor").value.trim(),
+          id_proveedor: document.getElementById("ingProv").value,
+          cantidad: Number(document.getElementById("ingCant").value),
+          ubicacion_destino: document.getElementById("ingDestino").value,
+          costo_total: Number(document.getElementById("ingCosto").value || 0),
+          observaciones: document.getElementById("ingObs").value.trim(),
+          usuario: currentUser.email
+        };
+        if (tipo === "SERIADO") {
+          const opt = document.getElementById("ingSeriado").selectedOptions[0];
+          payload.id_seriado = opt.value;
+          payload.talla_desde = Number(opt.dataset.desde);
+          payload.talla_hasta = Number(opt.dataset.hasta);
+        } else if (tipo === "INDIVIDUAL") {
+          payload.talla = Number(document.getElementById("ingTalla").value);
+        } else {
+          payload.talla_desde = Number(document.getElementById("ingDesde").value);
+          payload.talla_hasta = Number(document.getElementById("ingHasta").value);
+        }
+        const res = await api(payload);
+        showToast(`Ingreso ${res.id_ingreso} registrado (+${res.total_pares} pares)`);
+        e.target.reset();
+        toggleIngresoTipo();
+        await refreshAll();
+      } catch (ex) {
+        showToast(ex.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // SUBMIT MOVIMIENTO
+    document.getElementById("movForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnMov");
+      btn.disabled = true;
+      try {
+        const tipo = document.getElementById("movTipo").value;
+        await api({
+          action: "registrarMovimiento",
+          tipo_movimiento: tipo,
+          codigo_qr: document.getElementById("movQr").value.trim(),
+          cantidad: Number(document.getElementById("movCant").value),
+          ubicacion_origen: document.getElementById("movOrigen").value,
+          ubicacion_destino: tipo === "MERMA" ? "BAJA" : document.getElementById("movDestino").value,
+          motivo_observacion: document.getElementById("movMotivo").value.trim(),
+          usuario: currentUser.email
+        });
+        showToast("Movimiento registrado en Kardex");
+        e.target.reset();
+        await refreshAll();
+      } catch (ex) {
+        showToast(ex.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // SUBMIT PRODUCTO
+    document.getElementById("prodForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnProd");
+      btn.disabled = true;
+      try {
+        const res = await api({
+          action: "addProducto",
+          sku_base: document.getElementById("prodSku").value.trim(),
+          modelo: document.getElementById("prodModelo").value.trim(),
+          categoria: document.getElementById("prodCat").value.trim(),
+          color: document.getElementById("prodColor").value.trim(),
+          precio_venta: Number(document.getElementById("prodPrecio").value),
+          costo_referencial: Number(document.getElementById("prodCosto").value || 0)
+        });
+        showToast(`Modelo ${res.sku_base} agregado`);
+        e.target.reset();
+        await refreshAll();
+      } catch (ex) {
+        showToast(ex.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // SUBMIT PROVEEDOR
+    document.getElementById("provForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await api({
+          action: "addProveedor",
+          nombre_proveedor: document.getElementById("provNombre").value.trim(),
+          contacto: document.getElementById("provContacto").value.trim(),
+          telefono: document.getElementById("provTel").value.trim(),
+          direccion_ciudad: document.getElementById("provCiudad").value.trim()
+        });
+        showToast(`Proveedor ${res.id_proveedor} registrado`);
+        e.target.reset();
+        await refreshAll();
+      } catch (ex) { showToast(ex.message, "err"); }
+    });
+
+    // SUBMIT SERIADO
+    document.getElementById("serForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await api({
+          action: "addSeriado",
+          nombre: document.getElementById("serNombre").value.trim(),
+          talla_desde: Number(document.getElementById("serDesde").value),
+          talla_hasta: Number(document.getElementById("serHasta").value),
+          notas: document.getElementById("serNotas").value.trim()
+        });
+        showToast(`Seriado ${res.nombre} creado`);
+        e.target.reset();
+        await refreshAll();
+      } catch (ex) { showToast(ex.message, "err"); }
+    });
+
+    function renderStock() {
+      const q = (document.getElementById("stockFilter").value || "").toLowerCase();
+      const rows = state.variantes.filter(v =>
+        `${v.codigo_qr} ${v.modelo} ${v.color} ${v.talla}`.toLowerCase().includes(q)
+      );
+      document.getElementById("stockBody").innerHTML = rows.map(v => {
+        const t1 = Number(v.stock_tienda1 || 0);
+        const t2 = Number(v.stock_tienda2 || 0);
+        const alm = Number(v.stock_almacen || 0);
+        const tot = t1 + t2 + alm;
+        const badge = tot <= 0 ? `<span class="tag tag-err">AGOTADO</span>` : (tot <= Number(v.stock_minimo || 1) ? `<span class="tag tag-warn">BAJO</span>` : `<span class="tag tag-ok">OK</span>`);
+        return `<tr>
+          <td><strong>${v.codigo_qr}</strong></td>
+          <td>${v.modelo}</td>
+          <td>${v.color}</td>
+          <td>${v.talla}</td>
+          <td>${t1}</td>
+          <td>${t2}</td>
+          <td>${alm}</td>
+          <td><strong>${tot}</strong></td>
+          <td>${badge}</td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="9" style="text-align:center;color:#64748b;">Sin resultados</td></tr>`;
+    }
+
+    function generarEtiquetas() {
+      const q = (document.getElementById("stockFilter").value || "").toLowerCase();
+      const rows = state.variantes.filter(v =>
+        `${v.codigo_qr} ${v.modelo} ${v.color} ${v.talla}`.toLowerCase().includes(q)
+      );
+      const grid = document.getElementById("qrGrid");
+      grid.innerHTML = "";
+      document.getElementById("qrPrintCard").classList.remove("hidden");
+      rows.slice(0, 48).forEach(v => {
+        const div = document.createElement("div");
+        div.className = "qr-item";
+        div.innerHTML = `<div class="qr-title">${v.modelo} — T${v.talla}</div><div class="qr-box"></div><div class="qr-code">${v.codigo_qr}</div><div class="qr-code">${v.color}</div>`;
+        grid.appendChild(div);
+        new QRCode(div.querySelector(".qr-box"), { text: String(v.codigo_qr), width: 92, height: 92 });
+      });
+      document.getElementById("qrPrintCard").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderCatalogo() {
+      document.getElementById("prodBody").innerHTML = state.productos.map(p =>
+        `<tr><td><strong>${p.sku_base}</strong></td><td>${p.modelo}</td><td>${p.categoria}</td><td>${p.color}</td><td>S/ ${Number(p.precio_venta || 0).toFixed(2)}</td><td>S/ ${Number(p.costo_referencial || 0).toFixed(2)}</td></tr>`
+      ).join("");
+    }
+
+    function renderProveedores() {
+      document.getElementById("provBody").innerHTML = state.proveedores.map(p =>
+        `<tr><td>${p.id_proveedor}</td><td>${p.nombre_proveedor}</td><td>${p.telefono || '-'}</td></tr>`
+      ).join("");
+    }
+
+    function renderSeriados() {
+      document.getElementById("serBody").innerHTML = state.seriados.map(s => {
+        const cnt = (Number(s.talla_hasta) - Number(s.talla_desde) + 1) || "";
+        return `<tr><td>${s.id_seriado}</td><td>${s.nombre}</td><td>${s.talla_desde}–${s.talla_hasta}</td><td>${cnt}</td></tr>`;
+      }).join("");
+    }
+
+    // Auto restore session
+    const saved = sessionStorage.getItem("khl_log_user");
+    if (saved) {
+      currentUser = JSON.parse(saved);
+      enterApp();
+    }
+  </script>
+</body>
+</html>
