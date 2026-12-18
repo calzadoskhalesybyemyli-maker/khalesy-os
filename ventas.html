@@ -329,18 +329,30 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzg-ZhTTMlYn0JkWJu0Ay_G6qWD9A2kBP28qUQ_VjDa2nSZFnKUn97YIE7vquhVUhEZ/exec";
     let currentUser = null;
-    let state = { productos: [], variantes: [], notas: [] };
+    let state = { productos: [], variantes: [], notas: [], preciosTallas: [], configMayorista: [], imagenesColores: [] };
     let cart = [];
     let qrScanner = null;
 
     async function api(payload) {
+      const request = { ...payload };
+      if (request.action !== "login" && currentUser && currentUser.token) {
+        request.token = currentUser.token;
+      }
       const res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(request)
       });
       const data = await res.json();
-      if (!data.ok) throw new Error(data.error || "Error en servidor");
+      if (!data.ok) {
+        if (data.auth_required) {
+          sessionStorage.removeItem("khl_ven_user");
+          currentUser = null;
+          document.getElementById("appView").classList.add("hidden");
+          document.getElementById("loginView").classList.remove("hidden");
+        }
+        throw new Error(data.error || "Error en servidor");
+      }
       return data;
     }
 
@@ -366,7 +378,7 @@
           email: document.getElementById("loginEmail").value.trim(),
           password: document.getElementById("loginPass").value
         });
-        currentUser = data.user;
+        currentUser = { ...data.user, token: data.token };
         sessionStorage.setItem("khl_ven_user", JSON.stringify(currentUser));
         enterApp();
       } catch (ex) {
@@ -377,9 +389,11 @@
       }
     });
 
-    function logout() {
+    async function logout() {
+      try { if (currentUser && currentUser.token) await api({ action: "logout" }); } catch (_) {}
       sessionStorage.removeItem("khl_ven_user");
       currentUser = null;
+      cart = [];
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
     }
@@ -411,8 +425,11 @@
     async function refreshAll() {
       try {
         const cat = await api({ action: "getCatalogo" });
-        state.productos = cat.productos;
-        state.variantes = cat.variantes;
+        state.productos = cat.productos || [];
+        state.variantes = cat.variantes || [];
+        state.preciosTallas = cat.preciosTallas || [];
+        state.configMayorista = cat.configMayorista || [];
+        state.imagenesColores = cat.imagenesColores || [];
         const vRes = await api({ action: "getVentas", tienda: currentUser.rol === "ADMIN" ? "TODAS" : currentUser.tienda_asignada });
         state.notas = vRes.notas;
 
@@ -434,8 +451,16 @@
       document.getElementById("tab-" + name).classList.remove("hidden");
     }
 
-    function getPrecioBySku(sku) {
-      const p = state.productos.find(x => String(x.sku_base).trim().toUpperCase() === String(sku).trim().toUpperCase());
+    function getPrecioBySku(sku, talla) {
+      const skuKey = String(sku || "").trim().toUpperCase();
+      const tallaNum = Number(talla);
+      const bySize = state.preciosTallas.find(x =>
+        String(x.sku_base || "").trim().toUpperCase() === skuKey && Number(x.talla) === tallaNum
+      );
+      if (bySize && bySize.precio_venta !== "" && bySize.precio_venta != null) {
+        return Number(bySize.precio_venta);
+      }
+      const p = state.productos.find(x => String(x.sku_base).trim().toUpperCase() === skuKey);
       return p ? Number(p.precio_venta || 0) : 0;
     }
 
@@ -450,7 +475,7 @@
       ).join("");
       document.getElementById("posCatalogBody").innerHTML = state.variantes.map(v => {
         const disp = getStockForTienda(v, tienda);
-        const price = getPrecioBySku(v.sku_base);
+        const price = getPrecioBySku(v.sku_base, v.talla);
         return `<tr>
           <td><strong>${v.modelo}</strong><br><small style="color:#64748b">${v.color} • ${v.codigo_qr}</small></td>
           <td>${v.talla}</td>
@@ -480,7 +505,7 @@
         existing.cantidad += 1;
       } else {
         if (disp <= 0) return showToast("Sin stock en esta tienda", "err");
-        cart.push({ codigo_qr: qr, modelo: v.modelo, color: v.color, talla: v.talla, cantidad: 1, precio_unitario: getPrecioBySku(v.sku_base) });
+        cart.push({ codigo_qr: qr, modelo: v.modelo, color: v.color, talla: v.talla, cantidad: 1, precio_unitario: getPrecioBySku(v.sku_base, v.talla) });
       }
       renderCart();
     }
@@ -522,7 +547,7 @@
           items: itemsCopy
         });
         showToast(`Nota ${res.nro_nota} emitida`);
-        printTicket(res.nro_nota, res.fecha_hora, tienda, cliente, pago, itemsCopy, res.total_venta);
+        printTicket(res.nro_nota, res.fecha_hora, tienda, cliente, pago, res.items || itemsCopy, res.total_venta);
         cart = [];
         renderCart();
         await refreshAll();
