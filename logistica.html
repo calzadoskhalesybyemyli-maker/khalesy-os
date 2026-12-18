@@ -67,6 +67,45 @@
       #qrPrintCard { display: block !important; }
       #qrPrintCard .qr-grid { grid-template-columns: repeat(4, 1fr); }
     }
+
+    /* KhalesyOS Logística: color-coded process hierarchy */
+    :root { --bg:#f3f6fb; --primary:#17283a; --accent:#2563eb; --border:#dce4ee; }
+    body { background:linear-gradient(180deg,#eef4f9 0,#f7f9fc 240px); }
+    header { border-top:4px solid #3b82f6; box-shadow:0 3px 14px rgba(15,23,42,.12); }
+    nav { box-shadow:0 2px 8px rgba(15,23,42,.04); }
+    nav button { transition:background .15s,color .15s,transform .15s; }
+    nav button:hover { background:#f1f5f9; color:#17283a; }
+    nav button[data-tab="ingresos"].active { background:#dcfce7;color:#166534; }
+    nav button[data-tab="movimientos"].active { background:#ffedd5;color:#9a3412; }
+    nav button[data-tab="stock"].active { background:#dbeafe;color:#1d4ed8; }
+    nav button[data-tab="catalogo"].active { background:#ede9fe;color:#6d28d9; }
+    nav button[data-tab="proveedores"].active { background:#ccfbf1;color:#115e59; }
+    nav button[data-tab="auditoria"].active { background:#e0e7ff;color:#3730a3; }
+    .card { border-radius:16px;box-shadow:0 8px 24px rgba(15,23,42,.055); }
+    #tab-ingresos .card { border-top:4px solid #16a34a; }
+    #tab-movimientos .card { border-top:4px solid #f59e0b; }
+    #tab-stock .card { border-top:4px solid #3b82f6; }
+    #tab-catalogo .card { border-top:4px solid #8b5cf6; }
+    #tab-proveedores .card { border-top:4px solid #0d9488; }
+    #tab-auditoria .card { border-top:4px solid #6366f1; }
+    th { background:#f1f5f9;color:#334155; }
+    tbody tr:hover { background:#f8fafc; }
+    .btn { transition:filter .15s,transform .15s,box-shadow .15s; }
+    .btn:hover:not(:disabled) { filter:brightness(.97);transform:translateY(-1px); }
+    .btn-primary { box-shadow:0 3px 8px rgba(37,99,235,.17); }
+    .btn-ok { box-shadow:0 3px 8px rgba(21,128,61,.16); }
+    .section-kicker { font-size:.76rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#64748b;margin-bottom:7px; }
+    .provider-status { display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:.72rem;font-weight:800; }
+    .provider-status.active { background:#dcfce7;color:#166534; }
+    .provider-status.inactive { background:#fee2e2;color:#991b1b; }
+    .audit-action { display:inline-flex;padding:4px 8px;border-radius:999px;font-size:.72rem;font-weight:800;background:#e0e7ff;color:#3730a3; }
+    .audit-json { max-width:380px;white-space:normal;word-break:break-word;color:#475569;font-size:.76rem;line-height:1.4; }
+    .provider-actions { display:flex;gap:6px; }
+    .btn-edit { background:#e0f2fe;color:#075985; }
+    .btn-toggle { background:#fef3c7;color:#92400e; }
+    .provider-form-edit { border:1px solid #93c5fd;background:#eff6ff;border-radius:12px;padding:12px; }
+    .audit-toolbar { display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px; }
+    @media(max-width:600px) { nav { padding:7px; } nav button { padding:9px 11px; } }
   </style>
 </head>
 <body>
@@ -107,6 +146,7 @@
       <button data-tab="stock" onclick="switchTab('stock')">📊 Stock y QR</button>
       <button data-tab="catalogo" onclick="switchTab('catalogo')">👟 Catálogo y Modelos</button>
       <button data-tab="proveedores" onclick="switchTab('proveedores')">🏭 Proveedores y Seriados</button>
+      <button data-tab="auditoria" onclick="switchTab('auditoria')">🕘 Historial de Proveedores</button>
     </nav>
 
     <main>
@@ -250,9 +290,14 @@
                 <div><label for="provTel">Teléfono</label><input id="provTel" type="text" maxlength="40" /></div>
               </div>
               <div style="margin-bottom:10px;"><label for="provCiudad">Ciudad / Dirección</label><input id="provCiudad" type="text" maxlength="160" /></div>
-              <button id="btnProv" type="submit" class="btn btn-primary">Guardar Proveedor</button>
+              <div style="margin-bottom:10px;"><label for="provNotas">Notas / Condiciones</label><input id="provNotas" type="text" maxlength="250" placeholder="Condiciones, referencias o acuerdos" /></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="btnProv" type="submit" class="btn btn-primary">Guardar Proveedor</button>
+                <button id="btnCancelProvEdit" type="button" class="btn btn-outline hidden" onclick="cancelProveedorEdit()">Cancelar edición</button>
+              </div>
             </form>
-            <div class="table-wrap" style="margin-top:14px;"><table><thead><tr><th>ID</th><th>Proveedor</th><th>Teléfono</th></tr></thead><tbody id="provBody"></tbody></table></div>
+            <div class="section-kicker" style="margin-top:18px;">Directorio de proveedores</div>
+            <div class="table-wrap"><table><thead><tr><th>ID</th><th>Proveedor</th><th>Contacto</th><th>Teléfono</th><th>Ciudad / Dirección</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="provBody"></tbody></table></div>
           </div>
           <div class="card">
             <h2>+ Nuevo Seriado de Tallas</h2>
@@ -269,6 +314,24 @@
           </div>
         </div>
       </section>
+
+      <!-- HISTORIAL DE PROVEEDORES -->
+      <section id="tab-auditoria" class="tab-sec hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+            <div><div class="section-kicker">Trazabilidad</div><h2 style="margin-bottom:5px;">🕘 Historial de proveedores</h2><p class="helper">Cada alta, edición o activación/desactivación queda registrada con fecha, hora y usuario responsable.</p></div>
+            <button class="btn btn-outline btn-sm" type="button" onclick="loadProviderAudit()">↻ Actualizar historial</button>
+          </div>
+          <div class="audit-toolbar">
+            <input id="auditFilter" type="text" placeholder="Buscar proveedor, usuario o modificación..." oninput="renderProviderAudit()" style="max-width:380px;" />
+            <select id="auditProviderFilter" onchange="loadProviderAudit()" style="max-width:260px;"><option value="">Todos los proveedores</option></select>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Fecha y hora</th><th>Proveedor</th><th>Acción</th><th>Usuario</th><th>Antes</th><th>Después</th><th>Observaciones</th></tr></thead>
+            <tbody id="auditBody"></tbody>
+          </table></div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -281,9 +344,10 @@
     let currentUser = null;
     let state = {
       productos: [], variantes: [], proveedores: [], seriados: [], categorias: [],
-      preciosTallas: [], configMayorista: [], imagenesColores: []
+      preciosTallas: [], configMayorista: [], imagenesColores: [], auditoriaProveedores: []
     };
     let toastTimer = null;
+    let editingProveedorId = "";
 
     function esc(value) {
       return String(value === null || value === undefined ? "" : value)
@@ -394,7 +458,8 @@
           categorias: Array.isArray(data.categorias) ? data.categorias : [],
           preciosTallas: Array.isArray(data.preciosTallas) ? data.preciosTallas : [],
           configMayorista: Array.isArray(data.configMayorista) ? data.configMayorista : [],
-          imagenesColores: Array.isArray(data.imagenesColores) ? data.imagenesColores : []
+          imagenesColores: Array.isArray(data.imagenesColores) ? data.imagenesColores : [],
+          auditoriaProveedores: []
         };
         populateSelects();
         renderStock();
@@ -412,6 +477,7 @@
       const section = document.getElementById("tab-" + name);
       if (section) section.classList.remove("hidden");
       if (name === "stock") renderStock();
+      if (name === "auditoria") loadProviderAudit();
     }
 
     function populateSelects() {
@@ -599,23 +665,108 @@
       finally { btn.disabled = false; }
     });
 
-    // SUBMIT PROVEEDOR
+    // ALTA / EDICIÓN DE PROVEEDORES: todas las acciones se auditan en el servidor.
     document.getElementById("provForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("btnProv");
       btn.disabled = true;
       try {
-        const res = await api({
-          action: "addProveedor", nombre_proveedor: document.getElementById("provNombre").value.trim(),
+        const payload = {
+          nombre_proveedor: document.getElementById("provNombre").value.trim(),
           contacto: document.getElementById("provContacto").value.trim(),
           telefono: document.getElementById("provTel").value.trim(),
-          direccion_ciudad: document.getElementById("provCiudad").value.trim()
-        });
-        showToast(`Proveedor ${res.id_proveedor} registrado.`);
-        e.target.reset(); await refreshAll();
+          direccion_ciudad: document.getElementById("provCiudad").value.trim(),
+          notas: document.getElementById("provNotas").value.trim()
+        };
+        let res;
+        if (editingProveedorId) {
+          res = await api({ action: "updateProveedor", id_proveedor: editingProveedorId, ...payload });
+          showToast(`Proveedor ${res.id_proveedor} actualizado. Cambio registrado en historial.`);
+        } else {
+          res = await api({ action: "addProveedor", ...payload });
+          showToast(`Proveedor ${res.id_proveedor} registrado.`);
+        }
+        cancelProveedorEdit();
+        await refreshAll();
+        if (!document.getElementById("tab-auditoria").classList.contains("hidden")) await loadProviderAudit();
       } catch (ex) { showToast(ex.message, "err"); }
       finally { btn.disabled = false; }
     });
+
+    function editProveedor(id) {
+      const p = state.proveedores.find(x => String(x.id_proveedor) === String(id));
+      if (!p) return showToast("Proveedor no encontrado.", "err");
+      editingProveedorId = String(id);
+      document.getElementById("provNombre").value = p.nombre_proveedor || "";
+      document.getElementById("provContacto").value = p.contacto || "";
+      document.getElementById("provTel").value = p.telefono || "";
+      document.getElementById("provCiudad").value = p.direccion_ciudad || "";
+      document.getElementById("provNotas").value = p.notas || "";
+      document.getElementById("btnProv").textContent = "Guardar cambios";
+      document.getElementById("btnCancelProvEdit").classList.remove("hidden");
+      document.getElementById("provForm").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function cancelProveedorEdit() {
+      editingProveedorId = "";
+      document.getElementById("provForm").reset();
+      document.getElementById("btnProv").textContent = "Guardar Proveedor";
+      document.getElementById("btnCancelProvEdit").classList.add("hidden");
+    }
+
+    async function toggleProveedorActivo(id, activo) {
+      const next = String(activo).toUpperCase() === "SI" ? "NO" : "SI";
+      const actionText = next === "SI" ? "activar" : "desactivar";
+      if (!confirm(`¿Deseas ${actionText} al proveedor ${id}? La acción quedará registrada en el historial.`)) return;
+      try {
+        const p = state.proveedores.find(x => String(x.id_proveedor) === String(id));
+        if (!p) throw new Error("Proveedor no encontrado.");
+        await api({
+          action: "updateProveedor", id_proveedor: id,
+          nombre_proveedor: p.nombre_proveedor || "", contacto: p.contacto || "",
+          telefono: p.telefono || "", direccion_ciudad: p.direccion_ciudad || "",
+          notas: p.notas || "", activo: next
+        });
+        showToast(`Proveedor ${next === "SI" ? "activado" : "desactivado"}. Registro guardado.`);
+        await refreshAll();
+      } catch (ex) { showToast(ex.message, "err"); }
+    }
+
+    async function loadProviderAudit() {
+      try {
+        const providerId = document.getElementById("auditProviderFilter").value;
+        const q = document.getElementById("auditFilter").value.trim();
+        const data = await api({ action: "getAuditoriaProveedores", id_proveedor: providerId, q });
+        state.auditoriaProveedores = Array.isArray(data.auditoria) ? data.auditoria : [];
+        renderProviderAudit();
+      } catch (ex) { showToast(ex.message, "err"); }
+    }
+
+    function safeAuditJson(value) {
+      if (!value) return "—";
+      try {
+        const obj = JSON.parse(value);
+        const keys = Object.keys(obj).filter(k => k !== "_usuario");
+        return keys.map(k => `${k}: ${obj[k]}`).join(" · ") || "—";
+      } catch (_) { return String(value); }
+    }
+
+    function renderProviderAudit() {
+      const q = String(document.getElementById("auditFilter").value || "").toLowerCase().trim();
+      const rows = (state.auditoriaProveedores || []).filter(r =>
+        !q || [r.id_proveedor, r.usuario_email, r.accion, r.observaciones, safeAuditJson(r.antes_json), safeAuditJson(r.despues_json)].join(" ").toLowerCase().includes(q)
+      );
+      document.getElementById("auditBody").innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${esc(r.fecha_hora || "-")}</strong></td>
+          <td>${esc(r.id_proveedor || "-")}</td>
+          <td><span class="audit-action">${esc(r.accion || "CAMBIO")}</span></td>
+          <td>${esc(r.usuario_email || "-")}</td>
+          <td><div class="audit-json">${esc(safeAuditJson(r.antes_json))}</div></td>
+          <td><div class="audit-json">${esc(safeAuditJson(r.despues_json))}</div></td>
+          <td>${esc(r.observaciones || "-")}</td>
+        </tr>`).join("") || `<tr><td colspan="7" class="empty">No hay modificaciones que coincidan.</td></tr>`;
+    }
 
     // SUBMIT SERIADO
     document.getElementById("serForm").addEventListener("submit", async (e) => {
@@ -676,9 +827,24 @@
     }
 
     function renderProveedores() {
-      document.getElementById("provBody").innerHTML = state.proveedores.map(p =>
-        `<tr><td>${esc(p.id_proveedor)}</td><td>${esc(p.nombre_proveedor)}</td><td>${esc(p.telefono || "-")}</td></tr>`
-      ).join("") || `<tr><td colspan="3" class="empty">No hay proveedores registrados.</td></tr>`;
+      const rows = [...state.proveedores].sort((a,b) => String(a.nombre_proveedor || "").localeCompare(String(b.nombre_proveedor || ""), "es"));
+      document.getElementById("provBody").innerHTML = rows.map(p => {
+        const active = String(p.activo || "SI").toUpperCase() !== "NO";
+        return `<tr>
+          <td><strong>${esc(p.id_proveedor)}</strong></td>
+          <td><strong>${esc(p.nombre_proveedor)}</strong><br><small>${esc(p.notas || "")}</small></td>
+          <td>${esc(p.contacto || "-")}</td>
+          <td>${esc(p.telefono || "-")}</td>
+          <td>${esc(p.direccion_ciudad || "-")}</td>
+          <td><span class="provider-status ${active ? "active" : "inactive"}">${active ? "● ACTIVO" : "● INACTIVO"}</span></td>
+          <td><div class="provider-actions"><button class="btn btn-sm btn-edit" type="button" onclick="editProveedor('${esc(p.id_proveedor)}')">Editar</button><button class="btn btn-sm btn-toggle" type="button" onclick="toggleProveedorActivo('${esc(p.id_proveedor)}','${active ? "SI" : "NO"}')">${active ? "Desactivar" : "Activar"}</button></div></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="7" class="empty">No hay proveedores registrados. Agrega el primero con el formulario.</td></tr>`;
+
+      const filter = document.getElementById("auditProviderFilter");
+      const selected = filter.value;
+      filter.innerHTML = `<option value="">Todos los proveedores</option>` + rows.map(p => `<option value="${esc(p.id_proveedor)}">${esc(p.nombre_proveedor)} (${esc(p.id_proveedor)})</option>`).join("");
+      if ([...filter.options].some(o => o.value === selected)) filter.value = selected;
     }
 
     function renderSeriados() {
