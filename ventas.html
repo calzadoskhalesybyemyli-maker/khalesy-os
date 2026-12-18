@@ -148,6 +148,68 @@
         padding: 4mm;
       }
     }
+
+    /* KhalesyOS visual system: color-coded actions, hierarchy and legibility */
+    :root {
+      --bg: #f3f6fb; --card: #ffffff; --primary: #17283a; --accent: #0f766e;
+      --accent-dark: #115e59; --ok: #15803d; --danger: #b91c1c; --warn: #b45309;
+      --muted: #64748b; --border: #dce4ee;
+    }
+    body { background: linear-gradient(180deg,#eef4f9 0,#f7f9fc 220px); }
+    header { border-top: 4px solid #14b8a6; box-shadow: 0 3px 14px rgba(15,23,42,.12); }
+    nav { box-shadow: 0 2px 8px rgba(15,23,42,.04); }
+    nav button { transition: background .15s,color .15s,transform .15s; }
+    nav button:hover { background: #f1f5f9; color: var(--primary); }
+    nav button[data-tab="pos"].active { background:#ccfbf1; color:#115e59; }
+    nav button[data-tab="stock"].active { background:#dbeafe; color:#1d4ed8; }
+    nav button[data-tab="historial"].active { background:#ffedd5; color:#9a3412; }
+    nav button[data-tab="cuadre"].active { background:#fef3c7; color:#92400e; }
+    nav button[data-tab="admin"].active { background:#ede9fe; color:#6d28d9; }
+    .card { border-radius:16px; box-shadow:0 8px 24px rgba(15,23,42,.055); }
+    #tab-pos .pos-grid > .card:first-child { border-top:4px solid #3b82f6; }
+    #tab-pos .pos-grid > .card:last-child { border-top:4px solid #0f766e; }
+    #tab-stock .card { border-top:4px solid #3b82f6; }
+    #tab-historial .card { border-top:4px solid #f59e0b; }
+    #tab-cuadre #cuadreTiendaBox { border-top:4px solid #f59e0b; background:linear-gradient(140deg,#fff 0,#fffbeb 100%); }
+    #tab-cuadre #cuadreAdminBox { border-top:4px solid #8b5cf6; }
+    #tab-admin .card { border-top:4px solid #8b5cf6; }
+    h2 { display:flex; align-items:center; gap:8px; }
+    th { background:#f1f5f9; color:#334155; }
+    tbody tr:hover { background:#f8fafc; }
+    input:focus,select:focus { outline:none; border-color:#0f766e; box-shadow:0 0 0 3px rgba(15,118,110,.12); }
+    .btn { transition:filter .15s,transform .15s,box-shadow .15s; }
+    .btn:hover:not(:disabled) { filter:brightness(.97); transform:translateY(-1px); }
+    .btn-primary { background:#0f766e; box-shadow:0 3px 8px rgba(15,118,110,.18); }
+    .btn-danger { box-shadow:0 3px 8px rgba(185,28,28,.12); }
+    .pos-photo-link { cursor:zoom-in; padding:0; }
+    .payment-panel { border:1px solid #cbd5e1; border-radius:14px; padding:13px; background:linear-gradient(145deg,#f8fafc,#fff); margin:12px 0; }
+    .payment-panel-title { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; font-weight:800; }
+    .payment-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .payment-option { border:1px solid #dbe3ed; border-left:4px solid var(--pay-color,#64748b); border-radius:11px; padding:9px; background:#fff; display:grid; grid-template-columns:1fr; gap:7px; }
+    .payment-option label { display:flex; align-items:center; gap:7px; margin:0; font-size:.86rem; color:#26384b; }
+    .payment-option input[type=checkbox] { width:auto; accent-color:var(--pay-color,#0f766e); }
+    .payment-option input[type=number] { padding:8px 9px; font-weight:700; }
+    .payment-option input:disabled { background:#f1f5f9; color:#94a3b8; }
+    .payment-summary { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:11px; }
+    .payment-summary > div { padding:10px; border-radius:10px; background:#e2e8f0; }
+    .payment-summary .pending { background:#fef3c7; color:#92400e; }
+    .payment-summary .balanced { background:#dcfce7; color:#166534; }
+    .payment-summary strong { display:block; font-size:1.12rem; margin-top:2px; }
+    .payment-hint { font-size:.76rem; color:var(--muted); margin-top:8px; line-height:1.4; }
+    .cashier-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+    .cashier-grid > div { border:1px solid #e2e8f0; padding:10px; background:#fff; border-radius:11px; }
+    .cashier-grid > div:nth-child(1) { border-top:3px solid #16a34a; }
+    .cashier-grid > div:nth-child(2) { border-top:3px solid #0ea5e9; }
+    .cashier-grid > div:nth-child(3) { border-top:3px solid #6366f1; }
+    .cashier-grid > div:nth-child(4) { border-top:3px solid #8b5cf6; }
+    .cashier-grid > div:nth-child(5) { border-top:3px solid #f59e0b; }
+    .modal-backdrop { position:fixed; inset:0; z-index:2000; display:none; align-items:center; justify-content:center; padding:22px; background:rgba(8,18,32,.82); backdrop-filter:blur(5px); }
+    .modal-backdrop.open { display:flex; }
+    .image-modal-card { max-width:min(1000px,96vw); max-height:94vh; position:relative; background:#fff; border-radius:16px; padding:12px; box-shadow:0 25px 80px rgba(0,0,0,.35); display:flex; flex-direction:column; gap:9px; }
+    .image-modal-card img { display:block; max-width:calc(96vw - 50px); max-height:calc(88vh - 75px); width:auto; height:auto; object-fit:contain; border-radius:10px; }
+    .image-modal-caption { font-size:.9rem; color:#334155; font-weight:700; padding:0 4px; }
+    .image-modal-close { position:absolute; top:8px; right:8px; width:38px; height:38px; border:0; border-radius:50%; background:#17283a; color:#fff; font-size:24px; cursor:pointer; z-index:2; }
+    @media(max-width:600px) { .payment-grid { grid-template-columns:1fr; } .payment-summary { grid-template-columns:1fr 1fr; } }
   </style>
 </head>
 <body>
@@ -248,22 +310,40 @@
             <div style="display:flex;justify-content:space-between;font-size:1.2rem;font-weight:800;margin:14px 0;">
               <span>Total:</span><span id="cartTotal">S/ 0.00</span>
             </div>
-            <div class="grid-2" style="margin-bottom:12px;">
-              <div>
-                <label>Cliente</label>
-                <input id="posCliente" type="text" placeholder="CLIENTE VARIOS" />
+            <div style="margin-bottom:12px;">
+              <label for="posCliente">Cliente</label>
+              <input id="posCliente" type="text" placeholder="CLIENTE VARIOS" />
+            </div>
+            <div class="payment-panel">
+              <div class="payment-panel-title"><span>💳 Distribución del pago</span><span class="tag tag-warn">Uno o varios métodos</span></div>
+              <p class="payment-hint" style="margin:0 0 9px;">Activa todos los medios que el cliente utilizó e indica cuánto pagó con cada uno. La suma debe coincidir con el total.</p>
+              <div class="payment-grid">
+                <div class="payment-option" style="--pay-color:#16a34a;">
+                  <label><input type="checkbox" class="payment-check" data-method="EFECTIVO" checked onchange="togglePaymentMethod(this)"> 💵 Efectivo</label>
+                  <input type="number" class="payment-amount" id="payAmountEfectivo" min="0" step="0.01" value="0.00" oninput="updatePaymentSummary()">
+                </div>
+                <div class="payment-option" style="--pay-color:#0ea5e9;">
+                  <label><input type="checkbox" class="payment-check" data-method="YAPE" onchange="togglePaymentMethod(this)"> 🟣 Yape</label>
+                  <input type="number" class="payment-amount" id="payAmountYape" min="0" step="0.01" value="0.00" disabled oninput="updatePaymentSummary()">
+                </div>
+                <div class="payment-option" style="--pay-color:#6366f1;">
+                  <label><input type="checkbox" class="payment-check" data-method="PLIN" onchange="togglePaymentMethod(this)"> 🔵 Plin</label>
+                  <input type="number" class="payment-amount" id="payAmountPlin" min="0" step="0.01" value="0.00" disabled oninput="updatePaymentSummary()">
+                </div>
+                <div class="payment-option" style="--pay-color:#8b5cf6;">
+                  <label><input type="checkbox" class="payment-check" data-method="TARJETA" onchange="togglePaymentMethod(this)"> 💳 Tarjeta POS</label>
+                  <input type="number" class="payment-amount" id="payAmountTarjeta" min="0" step="0.01" value="0.00" disabled oninput="updatePaymentSummary()">
+                </div>
+                <div class="payment-option" style="--pay-color:#f59e0b;">
+                  <label><input type="checkbox" class="payment-check" data-method="TRANSFERENCIA" onchange="togglePaymentMethod(this)"> 🏦 Transferencia</label>
+                  <input type="number" class="payment-amount" id="payAmountTransferencia" min="0" step="0.01" value="0.00" disabled oninput="updatePaymentSummary()">
+                </div>
               </div>
-              <div>
-                <label>Método de pago</label>
-                <select id="posPago">
-                  <option value="EFECTIVO">Efectivo</option>
-                  <option value="YAPE">Yape</option>
-                  <option value="PLIN">Plin</option>
-                  <option value="TARJETA">Tarjeta (POS)</option>
-                  <option value="TRANSFERENCIA">Transferencia</option>
-                  <option value="MIXTO">Mixto</option>
-                </select>
+              <div class="payment-summary">
+                <div><span>Pagado</span><strong id="paymentPaid">S/ 0.00</strong></div>
+                <div class="pending" id="paymentPendingBox"><span id="paymentPendingLabel">Pendiente</span><strong id="paymentPending">S/ 0.00</strong></div>
               </div>
+              <p class="payment-hint" id="paymentStatus" role="status">Selecciona uno o varios métodos de pago.</p>
             </div>
             <button id="btnEmitir" class="btn btn-primary" style="width:100%;" onclick="emitirVenta()">Emitir e Imprimir Nota</button>
           </div>
@@ -302,12 +382,18 @@
       <!-- TAB: CUADRE DE CAJA -->
       <section id="tab-cuadre" class="tab-sec hidden">
         <div id="cuadreTiendaBox" class="card">
-          <h2>💰 Cierre de Caja (Declaración de montos)</h2>
-          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">Ingresa exactamente los montos contados físicamente en caja y aplicativos al cerrar el turno.</p>
+          <h2>💰 Mi cuadre de caja</h2>
+          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:8px;">Cada vendedor declara por separado lo recibido durante el día. El sistema compara únicamente las ventas registradas con tu usuario y en tu tienda.</p>
+          <p class="helper" style="margin-bottom:10px;">Usuario: <strong id="cashierIdentity">—</strong> · El cierre es individual y se registra una vez por día.</p>
+          <div id="cuadreAdminStore" class="hidden" style="max-width:260px;margin-bottom:12px;">
+            <label for="cuadreStore">Tienda del cierre (Administrador)</label>
+            <select id="cuadreStore"><option value="TIENDA 1">Tienda 1</option><option value="TIENDA 2">Tienda 2</option></select>
+          </div>
           <form id="cuadreForm">
-            <div class="grid-4">
+            <div class="cashier-grid">
               <div><label>Efectivo (S/)</label><input id="cEf" type="number" step="0.01" min="0" value="0" required /></div>
-              <div><label>Yape / Plin (S/)</label><input id="cYp" type="number" step="0.01" min="0" value="0" required /></div>
+              <div><label>Yape (S/)</label><input id="cYp" type="number" step="0.01" min="0" value="0" required /></div>
+              <div><label>Plin (S/)</label><input id="cPl" type="number" step="0.01" min="0" value="0" required /></div>
               <div><label>Tarjeta POS (S/)</label><input id="cTj" type="number" step="0.01" min="0" value="0" required /></div>
               <div><label>Transferencia (S/)</label><input id="cTr" type="number" step="0.01" min="0" value="0" required /></div>
             </div>
@@ -325,7 +411,10 @@
             <table>
               <thead>
                 <tr>
-                  <th>ID</th><th>Fecha Op.</th><th>Tienda</th><th>Declarado</th><th>Sistema</th><th>Diferencia</th><th>Estado</th><th>Obs.</th>
+                  <th>ID</th><th>Fecha</th><th>Tienda</th><th>Vendedor</th>
+                  <th>Efectivo D / S</th><th>Yape D / S</th><th>Plin D / S</th>
+                  <th>Tarjeta D / S</th><th>Transferencia D / S</th>
+                  <th>Total D / S</th><th>Diferencia</th><th>Estado</th><th>Obs.</th>
                 </tr>
               </thead>
               <tbody id="cuadresBody"></tbody>
@@ -338,7 +427,7 @@
       <section id="tab-admin" class="tab-sec hidden">
         <div class="card">
           <h2>⚙️ Control de Permisos por Tienda</h2>
-          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">Activa o desactiva funciones en tiempo real. Los cambios se aplican al instante en Google Sheets.</p>
+          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">Activa o desactiva funciones en tiempo real. Para que cada vendedor vea «Cuadre de Caja», activa su permiso en la columna «Cuadre Caja». Los cambios se guardan en Google Sheets.</p>
           <div class="table-wrap">
             <table>
               <thead>
@@ -366,6 +455,13 @@
   <!-- TICKET DE IMPRESIÓN -->
   <div id="ticketPrint"></div>
   <div id="toast" class="toast hidden"></div>
+  <div id="photoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Vista ampliada de producto" onclick="closeImagePreview(event)">
+    <div class="image-modal-card" onclick="event.stopPropagation()">
+      <button type="button" class="image-modal-close" aria-label="Cerrar imagen" onclick="closeImagePreview()">×</button>
+      <img id="photoModalImage" src="" alt="Imagen ampliada del producto">
+      <div id="photoModalCaption" class="image-modal-caption"></div>
+    </div>
+  </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzg-ZhTTMlYn0JkWJu0Ay_G6qWD9A2kBP28qUQ_VjDa2nSZFnKUn97YIE7vquhVUhEZ/exec";
@@ -460,7 +556,13 @@
       document.getElementById("nav-admin").classList.toggle("hidden", !isAdmin);
       document.getElementById("wrapSelectTienda").classList.toggle("hidden", !isAdmin);
       document.getElementById("cuadreAdminBox").classList.toggle("hidden", !isAdmin);
-      document.getElementById("cuadreTiendaBox").classList.toggle("hidden", isAdmin);
+      document.getElementById("cuadreTiendaBox").classList.remove("hidden");
+      document.getElementById("cuadreAdminStore").classList.toggle("hidden", !isAdmin);
+      const cashierIdentity = document.getElementById("cashierIdentity");
+      if (cashierIdentity) cashierIdentity.textContent = `${currentUser.email} · ${isAdmin ? document.getElementById("cuadreStore").value : currentUser.tienda_asignada}`;
+      document.getElementById("cuadreStore").onchange = () => {
+        cashierIdentity.textContent = `${currentUser.email} · ${document.getElementById("cuadreStore").value}`;
+      };
 
       await refreshAll();
     }
@@ -579,14 +681,42 @@
       const url = escapePosHtml(image.url);
       const alt = escapePosHtml(`${group.modelo || "Modelo"} ${group.color || ""}`.trim());
       return `<div class="pos-photo-wrap">
-        <a class="pos-photo-link" href="${url}" target="_blank" rel="noopener noreferrer" title="Abrir imagen en tamaño completo">
+        <button type="button" class="pos-photo-link js-photo-preview" data-image-url="${url}" data-image-alt="${alt}" data-image-note="${escapePosHtml(image.note)}" title="Ampliar imagen en esta misma ventana">
           <img src="${url}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer"
             onerror="this.parentElement.classList.add('no-image');">
           <span class="pos-photo-fallback">Imagen no disponible</span>
-        </a>
-        <small class="pos-photo-note">${escapePosHtml(image.note)}</small>
+        </button>
+        <small class="pos-photo-note">${escapePosHtml(image.note)} · ampliar</small>
       </div>`;
     }
+
+    function openImagePreview(url, alt, note) {
+      if (!url) return;
+      const modal = document.getElementById("photoModal");
+      const image = document.getElementById("photoModalImage");
+      image.src = url;
+      image.alt = alt || "Imagen del producto";
+      document.getElementById("photoModalCaption").textContent = `${alt || "Producto"} · ${note || "Imagen"}`;
+      modal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeImagePreview(event) {
+      if (event && event.target && event.target.id !== "photoModal") return;
+      const modal = document.getElementById("photoModal");
+      modal.classList.remove("open");
+      document.getElementById("photoModalImage").src = "";
+      document.body.style.overflow = "";
+    }
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeImagePreview();
+    });
+    document.getElementById("posCatalogBody").addEventListener("click", event => {
+      const button = event.target.closest(".js-photo-preview");
+      if (!button) return;
+      openImagePreview(button.dataset.imageUrl, button.dataset.imageAlt, button.dataset.imageNote);
+    });
 
     function getPosSearchRows() {
       const input = normalizePosText(document.getElementById("posQrInput").value);
@@ -753,71 +883,160 @@
         existing.cantidad += 1;
       } else {
         if (disp <= 0) return showToast("Sin stock en esta tienda", "err");
-        cart.push({ codigo_qr: qr, modelo: v.modelo, color: v.color, talla: v.talla, cantidad: 1, precio_unitario: getPrecioBySku(v.sku_base, v.talla) });
+        const price = getPrecioBySku(v.sku_base, v.talla);
+        cart.push({ codigo_qr: qr, modelo: v.modelo, color: v.color, talla: v.talla, cantidad: 1, precio_unitario: price, precio_referencia: price });
       }
       renderCart();
     }
 
     function removeCart(idx) { cart.splice(idx, 1); renderCart(); }
 
+    function getCartTotal() {
+      return Math.round(cart.reduce((sum, item) => sum + Number(item.cantidad) * Number(item.precio_unitario), 0) * 100) / 100;
+    }
+
+    function paymentInputId(method) {
+      return ({ EFECTIVO: "payAmountEfectivo", YAPE: "payAmountYape", PLIN: "payAmountPlin", TARJETA: "payAmountTarjeta", TRANSFERENCIA: "payAmountTransferencia" })[method];
+    }
+
+    function getSelectedPaymentMethods() {
+      return [...document.querySelectorAll(".payment-check:checked")].map(input => input.dataset.method);
+    }
+
+    function setPaymentAmount(method, value) {
+      const input = document.getElementById(paymentInputId(method));
+      if (input) input.value = Math.max(0, Number(value) || 0).toFixed(2);
+    }
+
+    function togglePaymentMethod(check) {
+      const input = document.getElementById(paymentInputId(check.dataset.method));
+      input.disabled = !check.checked;
+      if (check.checked) {
+        const currentTotal = getCartTotal();
+        const already = [...document.querySelectorAll(".payment-check:checked")]
+          .filter(x => x !== check)
+          .reduce((sum, x) => sum + Number(document.getElementById(paymentInputId(x.dataset.method)).value || 0), 0);
+        setPaymentAmount(check.dataset.method, Math.max(0, currentTotal - already));
+      } else {
+        setPaymentAmount(check.dataset.method, 0);
+      }
+      if (!getSelectedPaymentMethods().length) {
+        const cash = document.querySelector('.payment-check[data-method="EFECTIVO"]');
+        cash.checked = true;
+        document.getElementById("payAmountEfectivo").disabled = false;
+        setPaymentAmount("EFECTIVO", getCartTotal());
+      }
+      updatePaymentSummary();
+    }
+
+    function syncSinglePaymentToTotal() {
+      const selected = getSelectedPaymentMethods();
+      if (selected.length === 1) setPaymentAmount(selected[0], getCartTotal());
+    }
+
+    function updatePaymentSummary() {
+      const total = getCartTotal();
+      const selected = getSelectedPaymentMethods();
+      let paid = 0;
+      selected.forEach(method => {
+        const input = document.getElementById(paymentInputId(method));
+        const amount = Number(input.value);
+        if (!isFinite(amount) || amount < 0) input.setCustomValidity("Ingresa un monto válido.");
+        else input.setCustomValidity("");
+        paid += isFinite(amount) ? amount : 0;
+      });
+      paid = Math.round(paid * 100) / 100;
+      const pending = Math.round((total - paid) * 100) / 100;
+      document.getElementById("paymentPaid").textContent = "S/ " + paid.toFixed(2);
+      document.getElementById("paymentPending").textContent = "S/ " + Math.abs(pending).toFixed(2);
+      const pendingBox = document.getElementById("paymentPendingBox");
+      const status = document.getElementById("paymentStatus");
+      pendingBox.classList.toggle("balanced", Math.abs(pending) < 0.01 && selected.length > 0);
+      pendingBox.classList.toggle("pending", Math.abs(pending) >= 0.01);
+      if (!selected.length) status.textContent = "Selecciona al menos un método de pago.";
+      else if (pending > 0.009) status.textContent = "Falta asignar S/ " + pending.toFixed(2) + " al pago.";
+      else if (pending < -0.009) status.textContent = "Has asignado S/ " + Math.abs(pending).toFixed(2) + " de más. Ajusta los importes.";
+      else status.textContent = "✓ Pago completo. La distribución coincide con el total de la venta.";
+      status.style.color = Math.abs(pending) < 0.01 && selected.length ? "#166534" : "#92400e";
+      const btn = document.getElementById("btnEmitir");
+      if (btn) btn.disabled = !cart.length || !selected.length || Math.abs(pending) >= 0.01 || selected.some(m => Number(document.getElementById(paymentInputId(m)).value) <= 0);
+      return { total, paid, pending, selected };
+    }
+
+    function collectPayments() {
+      const selected = getSelectedPaymentMethods();
+      return selected.map(method => ({
+        metodo_pago: method,
+        monto: Math.round(Number(document.getElementById(paymentInputId(method)).value || 0) * 100) / 100
+      }));
+    }
+
     function renderCart() {
       const canDiscount = currentUser.rol === "ADMIN" || (currentUser.permisos && currentUser.permisos.perm_descuentos);
-      let total = 0;
       document.getElementById("cartBody").innerHTML = cart.map((c, i) => {
         const sub = c.cantidad * c.precio_unitario;
-        total += sub;
         return `<tr>
-          <td>${c.modelo} T${c.talla}</td>
+          <td><strong>${escapePosHtml(c.modelo)}</strong><br><small>${escapePosHtml(c.color)} · T${escapePosHtml(c.talla)}</small></td>
           <td>${c.cantidad}</td>
-          <td>${canDiscount ? `<input type="number" step="0.01" value="${c.precio_unitario}" style="width:78px;padding:4px" onchange="cart[${i}].precio_unitario=Number(this.value);renderCart()" />` : `S/ ${c.precio_unitario.toFixed(2)}`}</td>
+          <td>${canDiscount ? `<input type="number" min="0" max="${c.precio_referencia}" step="0.01" value="${c.precio_unitario}" style="width:82px;padding:4px" onchange="cart[${i}].precio_unitario=Number(this.value);renderCart()" />` : `S/ ${c.precio_unitario.toFixed(2)}`}</td>
           <td>S/ ${sub.toFixed(2)}</td>
           <td><button class="btn btn-danger btn-sm" onclick="removeCart(${i})">×</button></td>
         </tr>`;
-      }).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b">Carrito vacío</td></tr>`;
-      document.getElementById("cartTotal").textContent = "S/ " + total.toFixed(2);
+      }).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:20px;">Carrito vacío</td></tr>`;
+      document.getElementById("cartTotal").textContent = "S/ " + getCartTotal().toFixed(2);
+      syncSinglePaymentToTotal();
+      updatePaymentSummary();
     }
 
     async function emitirVenta() {
       if (!cart.length) return showToast("Agrega al menos un producto", "err");
+      const payment = updatePaymentSummary();
+      if (!payment.selected.length || Math.abs(payment.pending) >= 0.01) return showToast("Distribuye el total entre los métodos de pago antes de emitir.", "err");
+      const pagos = collectPayments();
+      if (pagos.some(p => !isFinite(p.monto) || p.monto <= 0)) return showToast("Cada método seleccionado debe tener un monto mayor que cero.", "err");
       const btn = document.getElementById("btnEmitir");
       btn.disabled = true;
       try {
         const cliente = document.getElementById("posCliente").value.trim() || "CLIENTE VARIOS";
-        const pago = document.getElementById("posPago").value;
         const tienda = getActiveTienda();
-        const itemsCopy = [...cart];
+        const itemsCopy = cart.map(x => ({ ...x }));
+        const metodo = pagos.length === 1 ? pagos[0].metodo_pago : "MIXTO";
         const res = await api({
-          action: "emitirVenta",
-          tienda,
-          vendedor: currentUser.email,
-          cliente,
-          metodo_pago: pago,
-          items: itemsCopy
+          action: "emitirVenta", tienda, cliente, pagos, metodo_pago: metodo, items: itemsCopy
         });
-        showToast(`Nota ${res.nro_nota} emitida`);
-        printTicket(res.nro_nota, res.fecha_hora, tienda, cliente, pago, res.items || itemsCopy, res.total_venta);
+        showToast(`Nota ${res.nro_nota} emitida correctamente`);
+        printTicket(res.nro_nota, res.fecha_hora, tienda, cliente, res.pagos || pagos, res.items || itemsCopy, res.total_venta);
         cart = [];
+        document.getElementById("posCliente").value = "";
+        document.querySelectorAll(".payment-check").forEach(check => {
+          check.checked = check.dataset.method === "EFECTIVO";
+          const input = document.getElementById(paymentInputId(check.dataset.method));
+          input.disabled = !check.checked;
+          input.value = "0.00";
+        });
         renderCart();
         await refreshAll();
       } catch (ex) {
         showToast(ex.message, "err");
       } finally {
         btn.disabled = false;
+        updatePaymentSummary();
       }
     }
 
-    function printTicket(nro, fecha, tienda, cliente, pago, items, total) {
-      const rows = items.map(i => `<div>${i.cantidad}x ${i.modelo} T${i.talla} — S/ ${(i.cantidad*i.precio_unitario).toFixed(2)}</div>`).join("");
+    function printTicket(nro, fecha, tienda, cliente, pagos, items, total) {
+      const rows = items.map(i => `<div>${i.cantidad}x ${i.modelo} ${i.color || ""} T${i.talla} — S/ ${(i.cantidad*i.precio_unitario).toFixed(2)}</div>`).join("");
+      const paymentRows = pagos.map(p => `<div>${p.metodo_pago}: S/ ${Number(p.monto).toFixed(2)}</div>`).join("");
       document.getElementById("ticketPrint").innerHTML = `
         <div style="text-align:center;font-weight:bold;font-size:14px;">CALZADOS KHALESY</div>
         <div style="text-align:center;">${tienda}</div>
         <div style="text-align:center;">NOTA DE VENTA: ${nro}</div>
         <hr style="border-top:1px dashed #000;margin:6px 0;" />
-        <div>Fecha: ${fecha}</div>
-        <div>Cliente: ${cliente}</div>
-        <div>Pago: ${pago}</div>
+        <div>Fecha: ${fecha}</div><div>Cliente: ${escapePosHtml(cliente)}</div>
         <hr style="border-top:1px dashed #000;margin:6px 0;" />
         ${rows}
+        <hr style="border-top:1px dashed #000;margin:6px 0;" />
+        <div style="font-weight:bold;">FORMA(S) DE PAGO</div>${paymentRows}
         <hr style="border-top:1px dashed #000;margin:6px 0;" />
         <div style="font-weight:bold;font-size:14px;text-align:right;">TOTAL: S/ ${Number(total).toFixed(2)}</div>
         <div style="text-align:center;margin-top:8px;">¡Gracias por su compra!</div>
@@ -866,7 +1085,7 @@
           <td>${n.fecha_hora}</td>
           <td>${n.tienda}</td>
           <td>${n.cliente}</td>
-          <td>${n.metodo_pago}</td>
+          <td>${escapePosHtml(n.detalle_pago || n.metodo_pago || "-")}</td>
           <td>S/ ${Number(n.total_venta || 0).toFixed(2)}</td>
           <td><span class="tag ${isAnul ? 'tag-err' : 'tag-ok'}">${n.estado}</span></td>
           <td>${(canAnular && !isAnul) ? `<button class="btn btn-danger btn-sm" onclick="anularNota('${n.nro_nota}')">Anular</button>` : '-'}</td>
@@ -885,21 +1104,29 @@
 
     document.getElementById("cuadreForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const btn = e.submitter || e.target.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
       try {
         await api({
           action: "registrarCuadreCiego",
-          tienda: currentUser.tienda_asignada,
           usuario_email: currentUser.email,
+          tienda: currentUser.rol === "ADMIN" ? document.getElementById("cuadreStore").value : currentUser.tienda_asignada,
           efectivo_declarado: Number(document.getElementById("cEf").value),
-          yape_plin_declarado: Number(document.getElementById("cYp").value),
+          yape_declarado: Number(document.getElementById("cYp").value),
+          plin_declarado: Number(document.getElementById("cPl").value),
           tarjeta_declarado: Number(document.getElementById("cTj").value),
           transferencia_declarado: Number(document.getElementById("cTr").value),
           observaciones: document.getElementById("cObs").value.trim()
         });
-        showToast("Cuadre enviado correctamente");
+        showToast("Cuadre registrado. El administrador podrá revisar el resultado.");
         e.target.reset();
       } catch (ex) { showToast(ex.message, "err"); }
+      finally { if (btn) btn.disabled = false; }
     });
+
+    function fmtCashPair(declared, system) {
+      return `<small>Decl. S/ ${Number(declared || 0).toFixed(2)}</small><br><strong>Sist. S/ ${Number(system || 0).toFixed(2)}</strong>`;
+    }
 
     async function loadAdminPanels() {
       const uRes = await api({ action: "getUsuariosPermisos" });
@@ -926,16 +1153,21 @@
       document.getElementById("cuadresBody").innerHTML = cRes.cuadres.map(c => {
         const cls = c.estado === "CUADRADO" ? "tag-ok" : (c.estado === "FALTANTE" ? "tag-err" : "tag-warn");
         return `<tr>
-          <td>${c.id_cuadre}</td>
-          <td>${String(c.fecha_operacion).slice(0,10)}</td>
-          <td>${c.tienda}</td>
-          <td>S/ ${Number(c.total_declarado || 0).toFixed(2)}</td>
-          <td>S/ ${Number(c.total_sistema || 0).toFixed(2)}</td>
+          <td>${escapePosHtml(c.id_cuadre)}</td>
+          <td>${escapePosHtml(String(c.fecha_operacion).slice(0,10))}</td>
+          <td>${escapePosHtml(c.tienda)}</td>
+          <td><strong>${escapePosHtml(c.usuario_email || "-")}</strong></td>
+          <td>${fmtCashPair(c.efectivo_declarado,c.efectivo_sistema)}</td>
+          <td>${fmtCashPair(c.yape_declarado,c.yape_sistema)}</td>
+          <td>${fmtCashPair(c.plin_declarado,c.plin_sistema)}</td>
+          <td>${fmtCashPair(c.tarjeta_declarado,c.tarjeta_sistema)}</td>
+          <td>${fmtCashPair(c.transferencia_declarado,c.transferencia_sistema)}</td>
+          <td><strong>${fmtCashPair(c.total_declarado,c.total_sistema)}</strong></td>
           <td><strong>S/ ${Number(c.diferencia_total || 0).toFixed(2)}</strong></td>
-          <td><span class="tag ${cls}">${c.estado}</span></td>
-          <td>${c.observaciones || '-'}</td>
+          <td><span class="tag ${cls}">${escapePosHtml(c.estado)}</span></td>
+          <td>${escapePosHtml(c.observaciones || "-")}</td>
         </tr>`;
-      }).join("") || `<tr><td colspan="8" style="text-align:center;color:#64748b">Aún no hay cuadres registrados</td></tr>`;
+      }).join("") || `<tr><td colspan="13" style="text-align:center;color:#64748b">Aún no hay cuadres registrados</td></tr>`;
     }
 
     async function togglePerm(email, campo, val) {
@@ -953,6 +1185,9 @@
         showToast("Contraseña actualizada");
       } catch (ex) { showToast(ex.message, "err"); }
     }
+
+    // Estado inicial de pagos: Efectivo seleccionado y montos sincronizados con el carrito.
+    updatePaymentSummary();
 
     const saved = sessionStorage.getItem("khl_ven_user");
     if (saved) {
