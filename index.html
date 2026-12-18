@@ -1,106 +1,106 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KhalesyOS — Portal</title>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --primary: #1f2d3d;
-      --accent: #2c6e91;
-      --muted: #64748b;
-      --border: #e2e8f0;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body {
-      background: var(--bg);
-      color: var(--primary);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .container {
-      width: 100%;
-      max-width: 720px;
-      text-align: center;
-    }
-    .brand {
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
-    }
-    .subtitle {
-      color: var(--muted);
-      margin-bottom: 32px;
-      font-size: 0.98rem;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 20px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 32px 24px;
-      text-decoration: none;
-      color: inherit;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-    .card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
-      border-color: var(--accent);
-    }
-    .icon { font-size: 2.6rem; }
-    .card h2 { font-size: 1.25rem; font-weight: 700; }
-    .card p { font-size: 0.9rem; color: var(--muted); line-height: 1.4; }
-    .badge {
-      margin-top: 8px;
-      background: #e8f1f5;
-      color: var(--accent);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 5px 12px;
-      border-radius: 999px;
-    }
-    footer {
-      margin-top: 28px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="brand">KhalesyOS</div>
-    <p class="subtitle">Calzados Khalesy — Selecciona la plataforma para ingresar</p>
-    <div class="grid">
-      <a href="logistica.html" class="card">
-        <div class="icon">📦</div>
-        <h2>Logística</h2>
-        <p>Ingresos por seriado o individual, catálogo, proveedores, traslados, mermas, demostración y etiquetas QR.</p>
-        <span class="badge">Acceso exclusivo Logística</span>
-      </a>
-      <a href="ventas.html" class="card">
-        <div class="icon">🛍️</div>
-        <h2>Ventas (POS)</h2>
-        <p>Escaneo QR, notas de venta imprimibles, cuadre de caja ciego y panel de permisos para Administrador.</p>
-        <span class="badge">Tienda 1 • Tienda 2 • Admin</span>
-      </a>
-    </div>
-    <footer>Conectado a KhalesyOS_DB</footer>
-  </div>
-</body>
-</html>
+ <html lang="es">
+ <head>
+   <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+   <title>KhalesyOS — Portal</title>
+   <style>
+     :root {
+       --bg: #f4f6f9;
+       --card: #ffffff;
+       --primary: #1f2d3d;
+       --accent: #2c6e91;
+       --muted: #64748b;
+       --border: #e2e8f0;
+     }
+     \* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+     body {
+       background: var(--bg);
+       color: var(--primary);
+       min-height: 100vh;
+       display: flex;
+       align-items: center;
+       justify-content: center;
+       padding: 20px;
+     }
+     .container {
+       width: 100%;
+       max-width: 720px;
+       text-align: center;
+     }
+     .brand {
+       font-size: 2rem;
+       font-weight: 800;
+       letter-spacing: -0.02em;
+       margin-bottom: 6px;
+     }
+     .subtitle {
+       color: var(--muted);
+       margin-bottom: 32px;
+       font-size: 0.98rem;
+     }
+     .grid {
+       display: grid;
+       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+       gap: 20px;
+     }
+     .card {
+       background: var(--card);
+       border: 1px solid var(--border);
+       border-radius: 16px;
+       padding: 32px 24px;
+       text-decoration: none;
+       color: inherit;
+       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+       transition: transform 0.15s ease, box-shadow 0.15s ease;
+       display: flex;
+       flex-direction: column;
+       align-items: center;
+       gap: 10px;
+     }
+     .card:hover {
+       transform: translateY(-3px);
+       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+       border-color: var(--accent);
+     }
+     .icon { font-size: 2.6rem; }
+     .card h2 { font-size: 1.25rem; font-weight: 700; }
+     .card p { font-size: 0.9rem; color: var(--muted); line-height: 1.4; }
+     .badge {
+       margin-top: 8px;
+       background: #e8f1f5;
+       color: var(--accent);
+       font-size: 0.78rem;
+       font-weight: 600;
+       padding: 5px 12px;
+       border-radius: 999px;
+     }
+     footer {
+       margin-top: 28px;
+       font-size: 0.8rem;
+       color: var(--muted);
+     }
+   </style>
+ </head>
+ <body>
+   <div class="container">
+     <div class="brand">KhalesyOS</div>
+     <p class="subtitle">Calzados Khalesy — Selecciona la plataforma para ingresar</p>
+     <div class="grid">
+       <a href="logistica.html" class="card">
+         <div class="icon">📦</div>
+         <h2>Logística</h2>
+         <p>Ingresos por seriado o individual, catálogo, proveedores, traslados, mermas, demostración y etiquetas QR.</p>
+         <span class="badge">Acceso exclusivo Logística</span>
+       </a>
+       <a href="ventas.html" class="card">
+         <div class="icon">🛍️</div>
+         <h2>Ventas (POS)</h2>
+         <p>Escaneo QR, notas de venta imprimibles, cuadre de caja ciego y panel de permisos para Administrador.</p>
+         <span class="badge">Tienda 1 • Tienda 2 • Admin</span>
+       </a>
+     </div>
+     <footer>Conectado a KhalesyOS_DB</footer>
+   </div>
+ </body>
+ </html>
