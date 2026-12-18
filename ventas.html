@@ -82,6 +82,30 @@
     .tag-warn { background: #fef3c7; color: #92400e; }
     .tag-err { background: #fee2e2; color: #991b1b; }
 
+    /* Vista de producto: foto real vinculada al SKU y al color */
+    .pos-photo-cell { width: 92px; min-width: 92px; }
+    .pos-photo-wrap { width: 76px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .pos-photo-link {
+      display: flex; width: 68px; height: 68px; align-items: center; justify-content: center;
+      overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: #f8fafc;
+    }
+    .pos-photo-link img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .pos-photo-link.no-image img { display: none; }
+    .pos-photo-fallback { display: none; color: var(--muted); font-size: .68rem; text-align: center; padding: 4px; }
+    .pos-photo-link.no-image .pos-photo-fallback { display: block; }
+    .pos-photo-note { color: var(--muted); font-size: .65rem; line-height: 1.1; text-align: center; }
+    .pos-photo-placeholder {
+      width: 68px; height: 68px; display: flex; align-items: center; justify-content: center;
+      border: 1px dashed #cbd5e1; border-radius: 10px; color: var(--muted);
+      background: #f8fafc; font-size: .68rem; text-align: center; padding: 4px;
+    }
+    .pos-filter-hint { color: var(--muted); font-size: .75rem; margin-top: 4px; }
+    @media (max-width: 560px) {
+      .pos-photo-cell { width: 78px; min-width: 78px; }
+      .pos-photo-wrap { width: 64px; }
+      .pos-photo-link, .pos-photo-placeholder { width: 58px; height: 58px; }
+    }
+
     /* Switch toggle for Admin permissions */
     .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
     .switch input { opacity: 0; width: 0; height: 0; }
@@ -173,17 +197,34 @@
         <div class="pos-grid">
           <div class="card">
             <h2>Escanear QR o Buscar Producto</h2>
-            <div style="display:flex;gap:8px;margin-bottom:12px;">
-              <input id="posQrInput" list="posQrList" placeholder="Escanea QR o escribe modelo..." />
-              <datalist id="posQrList"></datalist>
-              <button class="btn btn-primary btn-sm" onclick="addByQr()">Agregar</button>
-              <button class="btn btn-outline btn-sm" onclick="toggleScanner()">📷</button>
+            <div style="display:grid;grid-template-columns:minmax(180px,1fr) auto auto;gap:8px;margin-bottom:10px;">
+              <input id="posQrInput" type="text" autocomplete="off"
+                placeholder="Buscar modelo, SKU o color (ej. Mariposa Rosado)..."
+                oninput="renderPosCatalog()" onkeydown="handlePosSearchKey(event)" />
+              <button class="btn btn-primary btn-sm" onclick="addByQr()">Agregar QR</button>
+              <button class="btn btn-outline btn-sm" onclick="toggleScanner()" title="Escanear código QR">📷</button>
             </div>
+            <div style="display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+              <div style="min-width:190px;flex:1;max-width:300px;">
+                <label for="posColorFilter">Buscar color escribiendo</label>
+                <input id="posColorFilter" type="text" list="posColorSuggestions" autocomplete="off"
+                  placeholder="Escribe: rojo, rosado, negro..." oninput="renderPosCatalog()">
+                <datalist id="posColorSuggestions"></datalist>
+                <div class="pos-filter-hint">Las coincidencias se filtran mientras escribes. Ej.: “ro” muestra Rojo y Rosado.</div>
+              </div>
+              <label style="display:flex;align-items:center;gap:7px;margin:0;padding:10px 0;">
+                <input id="posOnlyAvailable" type="checkbox" onchange="renderPosCatalog()" style="width:auto;">
+                Solo con stock en esta tienda
+              </label>
+            </div>
+            <p id="posResultInfo" style="font-size:.8rem;color:#64748b;margin:0 0 10px;">
+              Busca un modelo. Los colores se agrupan y las tallas aparecen al abrir cada resultado.
+            </p>
             <div id="qrReader" class="hidden" style="margin-bottom:12px;"></div>
 
-            <div class="table-wrap" style="max-height:360px;">
+            <div class="table-wrap" style="max-height:430px;">
               <table>
-                <thead><tr><th>Producto</th><th>Talla</th><th>Disp.</th><th>Precio</th><th></th></tr></thead>
+                <thead><tr><th>Foto</th><th>Modelo / SKU</th><th>Color</th><th>Tallas</th><th>Stock</th><th></th></tr></thead>
                 <tbody id="posCatalogBody"></tbody>
               </table>
             </div>
@@ -332,6 +373,8 @@
     let state = { productos: [], variantes: [], notas: [], preciosTallas: [], configMayorista: [], imagenesColores: [] };
     let cart = [];
     let qrScanner = null;
+    let visiblePosGroups = [];
+    let expandedPosGroupKey = "";
 
     async function api(payload) {
       const request = { ...payload };
@@ -468,31 +511,236 @@
       return tienda === "TIENDA 1" ? Number(v.stock_tienda1 || 0) : Number(v.stock_tienda2 || 0);
     }
 
-    function renderPosCatalog() {
-      const tienda = getActiveTienda();
-      document.getElementById("posQrList").innerHTML = state.variantes.map(v =>
-        `<option value="${v.codigo_qr}">${v.modelo} • ${v.color} • T${v.talla}</option>`
-      ).join("");
-      document.getElementById("posCatalogBody").innerHTML = state.variantes.map(v => {
-        const disp = getStockForTienda(v, tienda);
-        const price = getPrecioBySku(v.sku_base, v.talla);
-        return `<tr>
-          <td><strong>${v.modelo}</strong><br><small style="color:#64748b">${v.color} • ${v.codigo_qr}</small></td>
-          <td>${v.talla}</td>
-          <td>${disp}</td>
-          <td>S/ ${price.toFixed(2)}</td>
-          <td><button class="btn btn-outline btn-sm" ${disp <= 0 ? 'disabled' : ''} onclick="addToCart('${v.codigo_qr}')">+</button></td>
-        </tr>`;
-      }).join("");
+    function normalizePosText(value) {
+      return String(value || "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().trim().replace(/\s+/g, " ");
     }
 
-    document.getElementById("posTienda").addEventListener("change", () => { cart = []; renderCart(); renderPosCatalog(); });
+    function escapePosHtml(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function isGenericPosColor(color) {
+      const c = normalizePosText(color);
+      return c === "varios" || c === "varios colores";
+    }
+
+    function isUndefinedPosColor(color) {
+      const c = normalizePosText(color);
+      return c === "por definir" || c === "sin definir";
+    }
+
+    function getPosColorCodeFromQr(qr) {
+      // Los QR terminan en -CODIGO_COLOR-TALLA (ej. SKU-ROS-35).
+      const match = String(qr || "").trim().toUpperCase().match(/-([A-Z0-9]{3})-\d+$/);
+      return match ? match[1] : "";
+    }
+
+    function getPosColorImageInfo(group) {
+      const sku = String(group.sku_base || "").trim().toUpperCase();
+      const colorKey = normalizePosText(group.color);
+      const imageRows = (state.imagenesColores || []).filter(x =>
+        String(x.sku_base || "").trim().toUpperCase() === sku && String(x.url_imagen || "").trim()
+      );
+      const qrCodes = new Set((group.variantes || []).map(v => getPosColorCodeFromQr(v.codigo_qr)).filter(Boolean));
+
+      // Primera opción: código de color incluido en el QR, más fiable que el texto del color.
+      let match = imageRows.find(x => qrCodes.has(String(x.codigo_color || "").trim().toUpperCase()));
+      // Segunda opción: coincidencia exacta del nombre del color.
+      if (!match) {
+        match = imageRows.find(x => normalizePosText(x.color) === colorKey);
+      }
+      if (match) {
+        return { url: String(match.url_imagen).trim(), note: "Foto del color" };
+      }
+
+      // Los colores genéricos o aún no definidos solo pueden usar la foto general del modelo.
+      if (isGenericPosColor(group.color) || isUndefinedPosColor(group.color)) {
+        const product = state.productos.find(x => String(x.sku_base || "").trim().toUpperCase() === sku);
+        const url = String(product && product.url_imagen || "").trim();
+        if (url) {
+          return {
+            url,
+            note: isUndefinedPosColor(group.color) ? "Referencia · color pendiente" : "Vista general del modelo"
+          };
+        }
+      }
+      return null;
+    }
+
+    function buildPosPhotoMarkup(group) {
+      const image = getPosColorImageInfo(group);
+      if (!image || !image.url) {
+        return '<div class="pos-photo-placeholder">Sin foto específica</div>';
+      }
+      const url = escapePosHtml(image.url);
+      const alt = escapePosHtml(`${group.modelo || "Modelo"} ${group.color || ""}`.trim());
+      return `<div class="pos-photo-wrap">
+        <a class="pos-photo-link" href="${url}" target="_blank" rel="noopener noreferrer" title="Abrir imagen en tamaño completo">
+          <img src="${url}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer"
+            onerror="this.parentElement.classList.add('no-image');">
+          <span class="pos-photo-fallback">Imagen no disponible</span>
+        </a>
+        <small class="pos-photo-note">${escapePosHtml(image.note)}</small>
+      </div>`;
+    }
+
+    function getPosSearchRows() {
+      const input = normalizePosText(document.getElementById("posQrInput").value);
+      const tokens = input ? input.split(" ").filter(Boolean) : [];
+      const tienda = getActiveTienda();
+      const onlyAvailable = document.getElementById("posOnlyAvailable").checked;
+
+      return state.variantes.filter(v => {
+        const searchable = normalizePosText([
+          v.modelo, v.sku_base, v.color, v.codigo_qr, v.talla
+        ].join(" "));
+        const matchesText = tokens.every(token => searchable.includes(token));
+        const stock = getStockForTienda(v, tienda);
+        if (!matchesText || (onlyAvailable && stock <= 0)) return false;
+
+        // Oculta la variante genérica sin stock cuando el mismo SKU ya tiene colores definidos.
+        // Si hay existencias reales de la variante genérica, se conserva para no esconder inventario.
+        if (isGenericPosColor(v.color) && stock <= 0) {
+          const sku = String(v.sku_base || "").trim().toUpperCase();
+          const hasSpecificColors = state.variantes.some(other =>
+            String(other.sku_base || "").trim().toUpperCase() === sku &&
+            !isGenericPosColor(other.color) && !isUndefinedPosColor(other.color)
+          );
+          if (hasSpecificColors) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderPosCatalog() {
+      const tienda = getActiveTienda();
+      const body = document.getElementById("posCatalogBody");
+      const colorInput = document.getElementById("posColorFilter");
+      const colorSuggestions = document.getElementById("posColorSuggestions");
+      const colorNeedle = normalizePosText(colorInput.value);
+      const matchingRows = getPosSearchRows();
+
+      // El datalist ofrece sugerencias de colores que sí existen en los resultados actuales.
+      const colors = [...new Set(matchingRows.map(v => String(v.color || "").trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "es"));
+      const suggestedColors = colors.filter(c => !colorNeedle || normalizePosText(c).includes(colorNeedle));
+      colorSuggestions.innerHTML = suggestedColors
+        .map(c => `<option value="${escapePosHtml(c)}"></option>`).join("");
+
+      // Coincidencia parcial: escribir "ro" encuentra Rojo y Rosado.
+      const filteredRows = matchingRows.filter(v =>
+        !colorNeedle || normalizePosText(v.color).includes(colorNeedle)
+      );
+
+      // Agrupar por modelo/SKU + color, sin repetir una fila por talla.
+      const grouped = new Map();
+      filteredRows.forEach(v => {
+        const sku = String(v.sku_base || "").trim().toUpperCase();
+        const color = String(v.color || "").trim();
+        const key = sku + "::" + normalizePosText(color);
+        if (!grouped.has(key)) {
+          grouped.set(key, {
+            key, sku_base: sku, modelo: v.modelo || "Sin nombre", color,
+            variantes: [], totalStock: 0
+          });
+        }
+        const group = grouped.get(key);
+        group.variantes.push(v);
+        group.totalStock += getStockForTienda(v, tienda);
+      });
+
+      visiblePosGroups = [...grouped.values()].map(g => {
+        g.variantes.sort((a, b) => Number(a.talla) - Number(b.talla));
+        return g;
+      }).sort((a, b) =>
+        String(a.modelo).localeCompare(String(b.modelo), "es") ||
+        String(a.color).localeCompare(String(b.color), "es")
+      );
+
+      const info = document.getElementById("posResultInfo");
+      info.textContent = `${visiblePosGroups.length} combinación(es) de modelo y color. Las fotos corresponden al color cuando existe enlace específico; las fotos generales se identifican como referencia.`;
+
+      if (!visiblePosGroups.length) {
+        body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:20px;">No se encontraron resultados. Prueba con otro modelo, SKU o color.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = visiblePosGroups.map((g, index) => {
+        const expanded = expandedPosGroupKey === g.key;
+        const sizeLabel = `${g.variantes.length} talla(s)`;
+        const details = expanded ? `
+          <tr><td colspan="6" style="padding:8px;background:#f8fafc;">
+            <div style="padding:6px 4px;">
+              <table style="width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
+                <thead><tr><th>Talla</th><th>QR</th><th>Disponible</th><th>Precio</th><th></th></tr></thead>
+                <tbody>${g.variantes.map(v => {
+                  const disp = getStockForTienda(v, tienda);
+                  const price = getPrecioBySku(v.sku_base, v.talla);
+                  return `<tr>
+                    <td><strong>${escapePosHtml(v.talla)}</strong></td>
+                    <td><small>${escapePosHtml(v.codigo_qr)}</small></td>
+                    <td>${disp}</td>
+                    <td>S/ ${price.toFixed(2)}</td>
+                    <td><button class="btn btn-outline btn-sm" ${disp <= 0 ? "disabled" : ""} onclick="addToCart('${escapePosHtml(v.codigo_qr)}')">Agregar</button></td>
+                  </tr>`;
+                }).join("")}</tbody>
+              </table>
+            </div>
+          </td></tr>` : "";
+
+        return `<tr>
+          <td class="pos-photo-cell">${buildPosPhotoMarkup(g)}</td>
+          <td><strong>${escapePosHtml(g.modelo)}</strong><br><small style="color:#64748b">SKU: ${escapePosHtml(g.sku_base)}</small></td>
+          <td>${escapePosHtml(g.color || "Sin color")}</td>
+          <td>${sizeLabel}</td>
+          <td><strong>${g.totalStock}</strong> par(es)</td>
+          <td><button class="btn btn-outline btn-sm" onclick="togglePosGroup(${index})">${expanded ? "Ocultar" : "Ver tallas"}</button></td>
+        </tr>${details}`;
+      }).join("");
+
+      if (expandedPosGroupKey && !visiblePosGroups.some(g => g.key === expandedPosGroupKey)) {
+        expandedPosGroupKey = "";
+      }
+    }
+
+    function togglePosGroup(index) {
+      const group = visiblePosGroups[index];
+      if (!group) return;
+      expandedPosGroupKey = expandedPosGroupKey === group.key ? "" : group.key;
+      renderPosCatalog();
+    }
+
+    document.getElementById("posTienda").addEventListener("change", () => {
+      cart = [];
+      renderCart();
+      renderPosCatalog();
+    });
+
+    function handlePosSearchKey(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        addByQr();
+      }
+    }
 
     function addByQr() {
-      const qr = document.getElementById("posQrInput").value.trim().toUpperCase();
+      const input = document.getElementById("posQrInput");
+      const qr = input.value.trim().toUpperCase();
       if (!qr) return;
-      addToCart(qr);
-      document.getElementById("posQrInput").value = "";
+      const exactVariant = state.variantes.find(v => String(v.codigo_qr || "").trim().toUpperCase() === qr);
+      if (exactVariant) {
+        addToCart(qr);
+        input.value = "";
+        renderPosCatalog();
+        input.focus();
+      } else {
+        renderPosCatalog();
+        showToast("La búsqueda encontró modelos. Abre ‘Ver tallas’ y agrega el QR de la talla elegida.", "ok");
+      }
     }
 
     function addToCart(qr) {
