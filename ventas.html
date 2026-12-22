@@ -249,6 +249,7 @@
       <button id="nav-pos" class="active" data-tab="pos" onclick="switchTab('pos')">🧾 Nueva Venta</button>
       <button id="nav-stock" data-tab="stock" onclick="switchTab('stock')">📦 Stock</button>
       <button id="nav-historial" data-tab="historial" onclick="switchTab('historial')">📋 Notas Emitidas</button>
+      <button id="nav-pedidos" data-tab="pedidos" onclick="switchTab('pedidos'); cargarPedidos();">🌐 Pedidos Online</button>
       <button id="nav-cuadre" class="hidden" data-tab="cuadre" onclick="switchTab('cuadre')">💰 Cuadre de Caja</button>
       <button id="nav-admin" class="hidden" data-tab="admin" onclick="switchTab('admin')">⚙️ Ajustes y Permisos</button>
       <button id="nav-reportes" class="hidden" data-tab="reportes" onclick="switchTab('reportes')">📊 Reportes</button>
@@ -425,6 +426,24 @@
       </section>
 
       <!-- TAB: ADMIN PERMISOS -->
+      <section id="tab-pedidos" class="tab-sec hidden">
+        <div style="background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h2 style="font-size:1.2rem;font-weight:700;">Pedidos Online</h2>
+            <button onclick="cargarPedidos()" style="padding:8px 14px;background:#0f766e;color:#fff;border:0;border-radius:8px;font-weight:600;cursor:pointer;">Actualizar</button>
+          </div>
+          <p style="font-size:.85rem;color:#64748b;margin-bottom:12px;">Confirma el pedido después de hablar con el cliente por WhatsApp. Solo al confirmar se reserva el par. Al entregar, pulsa Despachar.</p>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:.88rem;">
+              <thead><tr style="background:#f1f5f9;text-align:left;">
+                <th style="padding:8px;">Pedido</th><th style="padding:8px;">Cliente</th><th style="padding:8px;">Teléfono</th>
+                <th style="padding:8px;">Productos</th><th style="padding:8px;">Total</th><th style="padding:8px;">Estado</th><th style="padding:8px;">Acción</th>
+              </tr></thead>
+              <tbody id="ped-body"><tr><td colspan="7" style="padding:14px;text-align:center;color:#64748b;">Pulsa Actualizar para ver los pedidos.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
       <section id="tab-reportes" class="tab-sec hidden">
         <div style="background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06);">
           <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:12px;">Reporte de ventas</h2>
@@ -680,6 +699,68 @@
       a.download = "reporte_ventas_" + new Date().toISOString().slice(0, 10) + ".csv";
       a.click();
       URL.revokeObjectURL(url);
+    }
+
+    const escH = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+    async function cargarPedidos() {
+      const cont = document.getElementById("ped-body");
+      cont.innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;">Cargando...</td></tr>';
+      try {
+        const r = await api({ action: "getPedidosOnline" });
+        if (!r || !r.ok) throw new Error((r && r.error) || "No se pudieron cargar los pedidos.");
+        if (!r.pedidos.length) {
+          cont.innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;color:#64748b;">Todavía no hay pedidos online.</td></tr>';
+          return;
+        }
+        cont.innerHTML = r.pedidos.map(p => {
+          let items = [];
+          try { items = JSON.parse(p.items_json || "[]"); } catch (_) {}
+          const resumen = items.map(i => i.sku_base + " " + i.color + " T" + i.talla + " x" + i.cantidad).join("<br>");
+          const est = p.estado_visible || p.estado;
+          let accion = "-";
+          if (est === "PENDIENTE_CONFIRMACION") {
+            accion = '<select id="ubic-' + escH(p.pedido_id) + '" style="padding:4px;border:1px solid #cbd5e1;border-radius:6px;">' +
+              '<option value="TIENDA 1">Tienda 1</option><option value="TIENDA 2">Tienda 2</option><option value="ALMACEN">Almacén</option></select> ' +
+              '<button onclick="accionPedido(\'confirmarPedidoOnline\',\'' + escH(p.pedido_id) + '\')" style="padding:4px 8px;background:#15803d;color:#fff;border:0;border-radius:6px;cursor:pointer;">Confirmar</button> ' +
+              '<button onclick="accionPedido(\'cancelarPedidoOnline\',\'' + escH(p.pedido_id) + '\')" style="padding:4px 8px;background:#b91c1c;color:#fff;border:0;border-radius:6px;cursor:pointer;">Cancelar</button>';
+          } else if (est === "CONFIRMADO") {
+            accion = '<button onclick="accionPedido(\'despacharPedido\',\'' + escH(p.pedido_id) + '\')" style="padding:4px 8px;background:#1d4ed8;color:#fff;border:0;border-radius:6px;cursor:pointer;">Despachar</button> ' +
+              '<button onclick="accionPedido(\'cancelarPedidoOnline\',\'' + escH(p.pedido_id) + '\')" style="padding:4px 8px;background:#b91c1c;color:#fff;border:0;border-radius:6px;cursor:pointer;">Cancelar</button>';
+          }
+          return '<tr style="border-top:1px solid #e2e8f0;vertical-align:top;">' +
+            '<td style="padding:8px;font-weight:600;">' + escH(p.pedido_id) + '<br><span style="font-weight:400;color:#64748b;">' + escH(String(p.fecha_hora).slice(0,16)) + '</span></td>' +
+            '<td style="padding:8px;">' + escH(p.cliente) + '</td>' +
+            '<td style="padding:8px;">' + escH(p.telefono) + '</td>' +
+            '<td style="padding:8px;">' + resumen + '</td>' +
+            '<td style="padding:8px;">' + fmtS(p.total) + '</td>' +
+            '<td style="padding:8px;">' + escH(est) + (p.tienda_recojo ? '<br><span style="color:#64748b;">' + escH(p.tienda_recojo) + '</span>' : '') + '</td>' +
+            '<td style="padding:8px;">' + accion + '</td></tr>';
+        }).join("");
+      } catch (err) {
+        cont.innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;color:#b91c1c;">' + escH(err.message) + '</td></tr>';
+      }
+    }
+
+    async function accionPedido(action, pedidoId) {
+      const payload = { action: action, pedido_id: pedidoId };
+      if (action === "confirmarPedidoOnline") {
+        const sel = document.getElementById("ubic-" + pedidoId);
+        payload.ubicacion = sel ? sel.value : "";
+        if (!confirm("¿Confirmar el pedido " + pedidoId + " desde " + payload.ubicacion + "? Se reservarán los pares.")) return;
+      } else if (action === "cancelarPedidoOnline") {
+        if (!confirm("¿Cancelar el pedido " + pedidoId + "? Se liberarán las reservas.")) return;
+      } else if (action === "despacharPedido") {
+        if (!confirm("¿Confirmas que el pedido " + pedidoId + " ya salió? Se descontará el stock físico.")) return;
+      }
+      try {
+        const r = await api(payload);
+        if (!r || !r.ok) throw new Error((r && r.error) || "No se pudo completar la acción.");
+        alert("Listo: " + (r.estado || r.reservado_en || "acción registrada"));
+        cargarPedidos();
+      } catch (err) {
+        alert(err.message);
+      }
     }
 
     function switchTab(name) {
