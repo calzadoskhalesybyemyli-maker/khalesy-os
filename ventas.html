@@ -218,10 +218,10 @@
   <div id="loginView" class="login-wrap">
     <div class="login-card">
       <h1>🛍️ KhalesyOS Ventas</h1>
-      <p></p>
+      <p>Acceso para Tienda 1, Tienda 2 y Administrador</p>
       <form id="loginForm">
         <div style="margin-bottom:14px;">
-          <label>Usuario </label>
+          <label>Usuario (correo)</label>
           <input id="loginEmail" type="email" required placeholder="usuario@kye.com" autocomplete="username" />
         </div>
         <div style="margin-bottom:18px;">
@@ -251,6 +251,7 @@
       <button id="nav-historial" data-tab="historial" onclick="switchTab('historial')">📋 Notas Emitidas</button>
       <button id="nav-cuadre" class="hidden" data-tab="cuadre" onclick="switchTab('cuadre')">💰 Cuadre de Caja</button>
       <button id="nav-admin" class="hidden" data-tab="admin" onclick="switchTab('admin')">⚙️ Ajustes y Permisos</button>
+      <button id="nav-reportes" class="hidden" data-tab="reportes" onclick="switchTab('reportes')">📊 Reportes</button>
     </nav>
 
     <main>
@@ -424,6 +425,36 @@
       </section>
 
       <!-- TAB: ADMIN PERMISOS -->
+      <section id="tab-reportes" class="tab-sec hidden">
+        <div style="background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06);">
+          <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:12px;">Reporte de ventas</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px;">
+            <label>Desde<br><input type="date" id="rep-desde" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;"></label>
+            <label>Hasta<br><input type="date" id="rep-hasta" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;"></label>
+            <label>Tienda<br>
+              <select id="rep-tienda" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+                <option value="TODAS">Todas</option><option value="TIENDA 1">Tienda 1</option><option value="TIENDA 2">Tienda 2</option>
+              </select></label>
+            <label>Método<br>
+              <select id="rep-metodo" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+                <option value="TODOS">Todos</option><option value="EFECTIVO">Efectivo</option><option value="YAPE">Yape</option>
+                <option value="PLIN">Plin</option><option value="TARJETA">Tarjeta POS</option><option value="TRANSFERENCIA">Transferencia</option>
+              </select></label>
+            <button onclick="cargarReporte()" style="padding:9px 16px;background:#6d28d9;color:#fff;border:0;border-radius:8px;font-weight:600;cursor:pointer;">Consultar</button>
+            <button onclick="exportarReporteCsv()" style="padding:9px 16px;background:#0f766e;color:#fff;border:0;border-radius:8px;font-weight:600;cursor:pointer;">Descargar Excel (CSV)</button>
+          </div>
+          <div id="rep-resumen" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;"></div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:.9rem;">
+              <thead><tr style="background:#f1f5f9;text-align:left;">
+                <th style="padding:8px;">Nota</th><th style="padding:8px;">Fecha</th><th style="padding:8px;">Tienda</th>
+                <th style="padding:8px;">Vendedor</th><th style="padding:8px;">Pagos</th><th style="padding:8px;">Total</th><th style="padding:8px;">Estado</th>
+              </tr></thead>
+              <tbody id="rep-body"><tr><td colspan="7" style="padding:14px;text-align:center;color:#64748b;">Elige fechas y pulsa Consultar.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
       <section id="tab-admin" class="tab-sec hidden">
         <div class="card">
           <h2>⚙️ Control de Permisos por Tienda</h2>
@@ -554,6 +585,7 @@
       document.getElementById("nav-pos").classList.toggle("hidden", !isAdmin && !perms.perm_vender);
       document.getElementById("nav-cuadre").classList.toggle("hidden", !isAdmin && !perms.perm_cuadre_caja);
       document.getElementById("nav-admin").classList.toggle("hidden", !isAdmin);
+      document.getElementById("nav-reportes").classList.toggle("hidden", !isAdmin);
       document.getElementById("wrapSelectTienda").classList.toggle("hidden", !isAdmin);
       document.getElementById("cuadreAdminBox").classList.toggle("hidden", !isAdmin);
       document.getElementById("cuadreTiendaBox").classList.remove("hidden");
@@ -588,6 +620,66 @@
       } catch (ex) {
         showToast(ex.message, "err");
       }
+    }
+
+    let ultimoReporte = null;
+    const fmtS = n => "S/ " + Number(n || 0).toFixed(2);
+
+    async function cargarReporte() {
+      const body = document.getElementById("rep-body");
+      body.innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;">Cargando...</td></tr>';
+      try {
+        const r = await api({
+          action: "getReporteVentas",
+          desde: document.getElementById("rep-desde").value,
+          hasta: document.getElementById("rep-hasta").value,
+          tienda: document.getElementById("rep-tienda").value,
+          metodo: document.getElementById("rep-metodo").value
+        });
+        if (!r || !r.ok) throw new Error((r && r.error) || "No se pudo consultar el reporte.");
+        ultimoReporte = r;
+        const res = r.resumen;
+        document.getElementById("rep-resumen").innerHTML = [
+          ["Total vendido", fmtS(res.total_vendido)],
+          ["Notas emitidas", res.notas_emitidas],
+          ["Notas anuladas", res.notas_anuladas],
+          ["Efectivo", fmtS(res.por_metodo.EFECTIVO)],
+          ["Yape", fmtS(res.por_metodo.YAPE)],
+          ["Plin", fmtS(res.por_metodo.PLIN)],
+          ["Tarjeta", fmtS(res.por_metodo.TARJETA)],
+          ["Transferencia", fmtS(res.por_metodo.TRANSFERENCIA)]
+        ].map(([t, v]) => '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;min-width:130px;"><div style="font-size:.75rem;color:#64748b;">' + t + '</div><div style="font-weight:700;">' + v + '</div></div>').join("");
+        if (!r.notas.length) {
+          body.innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;color:#64748b;">Sin ventas en ese periodo.</td></tr>';
+          return;
+        }
+        body.innerHTML = r.notas.map(n =>
+          '<tr style="border-top:1px solid #e2e8f0;">' +
+          '<td style="padding:8px;font-weight:600;">' + n.nro_nota + '</td>' +
+          '<td style="padding:8px;">' + String(n.fecha_hora).slice(0, 16) + '</td>' +
+          '<td style="padding:8px;">' + n.tienda + '</td>' +
+          '<td style="padding:8px;">' + n.vendedor + '</td>' +
+          '<td style="padding:8px;">' + n.pagos + '</td>' +
+          '<td style="padding:8px;">' + fmtS(n.total) + '</td>' +
+          '<td style="padding:8px;">' + n.estado + '</td></tr>'
+        ).join("");
+      } catch (err) {
+        body.innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;color:#b91c1c;">' + err.message + '</td></tr>';
+      }
+    }
+
+    function exportarReporteCsv() {
+      if (!ultimoReporte || !ultimoReporte.notas.length) { alert("Primero consulta un reporte con ventas."); return; }
+      const cab = ["Nota", "Fecha", "Tienda", "Vendedor", "Cliente", "Pagos", "Total", "Estado"];
+      const filas = ultimoReporte.notas.map(n => [n.nro_nota, n.fecha_hora, n.tienda, n.vendedor, n.cliente, n.pagos, n.total, n.estado]);
+      const esc = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+      const csv = "\uFEFF" + [cab].concat(filas).map(f => f.map(esc).join(";")).join("\r\n");
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "reporte_ventas_" + new Date().toISOString().slice(0, 10) + ".csv";
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function switchTab(name) {
